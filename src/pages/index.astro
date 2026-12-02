@@ -12,18 +12,25 @@ const jsonld = {
 };
 ---
 <Base title="One Mac · 造物间 —— 一台 Mac 能造出什么" jsonld={jsonld}>
-  <p class="brand">One Mac · 造物间</p>
-  <h1>一台 Mac，能造出什么？</h1>
-  <p class="tagline">
-    这个站上所有东西都由同一台 MacBook 造出来：游戏、3D 世界、交互实验、实用小工具。
-    每一件都有独立档案页——为什么造、怎么用、往哪长，三问写清。不收藏别人的，只展自己的。
-  </p>
-  <div class="grid">
-    {works.map((w) => (
-      <a class="card" href={`/works/${w.slug}/`}>
-        <h2>{w.name}</h2>
-        <p>{w.tagline}</p>
-      </a>
-    ))}
+  <div class="wrap-wide">
+    <p class="brand">One Mac · 造物间</p>
+    <h1>一台 Mac，能造出什么？</h1>
+    <p class="tagline">
+      这个站上所有东西都由同一台 MacBook 造出来：游戏、3D 世界、交互实验、实用小工具。
+      每一件都有独立档案页——为什么造、怎么用、往哪长，三问写清。不收藏别人的，只展自己的。
+    </p>
+    <p class="count">{works.length} 件在展 · 全部一台 Mac 造 · 持续上新</p>
+    <div class="grid">
+      {works.map((w) => (
+        <a class="card" href={`/works/${w.slug}/`}>
+          <img src={w.cover} alt={w.name} width="1200" height="750" loading="lazy" />
+          <div class="card-body">
+            <h2>{w.name}</h2>
+            <p>{w.tagline}</p>
+            <p class="meta" style="margin-top:8px">{w.stack.join(' · ')}</p>
+          </div>
+        </a>
+      ))}
+    </div>
   </div>
 </Base>

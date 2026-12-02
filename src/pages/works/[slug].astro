@@ -22,14 +22,29 @@ const jsonld = {
 };
 ---
 <Base title={title} description={w.tagline} jsonld={jsonld}>
+  <div class="wrap">
   <p class="brand"><a href="/works/">全部造物</a> · One Mac</p>
   <h1>{w.name}</h1>
   <p class="tagline">{w.tagline}</p>
   <p>{w.description}</p>
   <p class="meta">技术栈：{w.stack.join(' · ')}</p>
-  {w.entry
-    ? <a class="btn" href={w.entry} target="_blank" rel="noopener">立即打开</a>
-    : <a class="btn" href="https://jerrybobai.github.io" target="_blank" rel="noopener">了解作者与造物过程</a>}
+  <figure class="hose-open">
+    <hose-button id="open-work">{w.entry ? '开造' : '去作者主页'}</hose-button>
+    <figcaption>{w.entry ? '按下去，立刻开造' : '按下去，去作者主页'}</figcaption>
+  </figure>
+  <button class="linklike" id="copy-link">复制档案链接</button>
+  <hose-toast id="copy-toast"></hose-toast>
+
+  <script define:vars={{ entry: w.entry, url: `https://onemac.fun/works/${w.slug}/` }}>
+    const open = document.getElementById('open-work');
+    if (open) open.addEventListener('click', () => window.open(entry || 'https://jerrybobai.github.io', '_blank', 'noopener'));
+    const toast = document.getElementById('copy-toast');
+    const copy = document.getElementById('copy-link');
+    if (copy && toast) copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); toast.show('档案链接已复制', '已复制'); }
+      catch { toast.show('复制失败，手动复制吧', '失败'); }
+    });
+  </script>
 
   <div class="qa">
     <h3>为什么造它</h3>
@@ -38,5 +53,6 @@ const jsonld = {
     <p>{w.citeQuestion}</p>
     <h3>它往哪长</h3>
     <p>{w.hookQuestion}</p>
+  </div>
   </div>
 </Base>
