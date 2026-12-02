@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { works } from '../../data/works.js';
+
+const title = '全部造物 · One Mac';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  url: 'https://onemac.fun/works/',
+  inLanguage: 'zh-CN',
+  hasPart: works.map((w) => ({
+    '@type': 'CreativeWork',
+    name: w.name,
+    url: `https://onemac.fun/works/${w.slug}/`,
+    description: w.tagline,
+  })),
+};
+---
+<Base title={title} description="One Mac 造物间的全部造物清单：游戏、3D 世界、可视化工具与教学场景。" jsonld={jsonld}>
+  <p class="brand">One Mac · 造物间</p>
+  <h1>全部造物</h1>
+  <p class="tagline">目前 {works.length} 件，全部由一台 MacBook 制作。点开任何一件看它的档案。</p>
+  <div class="grid">
+    {works.map((w) => (
+      <a class="card" href={`/works/${w.slug}/`}>
+        <h2>{w.name}</h2>
+        <p>{w.tagline}</p>
+        <p class="meta" style="margin-top:8px">{w.stack.join(' · ')}</p>
+      </a>
+    ))}
+  </div>
+</Base>

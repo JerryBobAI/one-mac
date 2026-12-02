@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { works } from '../../data/works.js';
+
+export function getStaticPaths() {
+  return works.map((w) => ({ params: { slug: w.slug }, props: { w } }));
+}
+
+const { w } = Astro.props;
+const title = `${w.name} · One Mac 造物间`;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: w.name,
+  url: `https://onemac.fun/works/${w.slug}/`,
+  description: w.description,
+  applicationCategory: 'WebApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'zh-CN',
+  author: { '@type': 'Person', name: 'Jerry', url: 'https://jerrybobai.github.io' },
+  keywords: w.stack.join(', '),
+};
+---
+<Base title={title} description={w.tagline} jsonld={jsonld}>
+  <p class="brand"><a href="/works/">全部造物</a> · One Mac</p>
+  <h1>{w.name}</h1>
+  <p class="tagline">{w.tagline}</p>
+  <p>{w.description}</p>
+  <p class="meta">技术栈：{w.stack.join(' · ')}</p>
+  {w.entry
+    ? <a class="btn" href={w.entry} target="_blank" rel="noopener">立即打开</a>
+    : <a class="btn" href="https://jerrybobai.github.io" target="_blank" rel="noopener">了解作者与造物过程</a>}
+
+  <div class="qa">
+    <h3>为什么造它</h3>
+    <p>{w.preQuestion}</p>
+    <h3>它怎么被引用</h3>
+    <p>{w.citeQuestion}</p>
+    <h3>它往哪长</h3>
+    <p>{w.hookQuestion}</p>
+  </div>
+</Base>

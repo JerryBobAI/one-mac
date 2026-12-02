@@ -1,0 +1,55 @@
+---
+// 全站布局：SEO head + OG 卡 + JSON-LD 结构化数据（GEO 基建）
+const {
+  title = 'One Mac · 造物间',
+  description = '一台 Mac 能造出的一切：游戏、3D 世界、交互实验与实用小工具，每个都有可打开的档案页。',
+  jsonld = null,
+} = Astro.props;
+const site = Astro.site ?? 'https://onemac.fun';
+const canonical = new URL(Astro.url.pathname, site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="generator" content={Astro.generator} />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <style is:global>
+      :root { --ink: #1c1917; --paper: #faf9f6; --mute: #78716c; --line: #e7e5e4; --accent: #9a3412; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 -apple-system, 'PingFang SC', 'Segoe UI', sans-serif; }
+      a { color: inherit; }
+      .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
+      .brand { font-size: 13px; letter-spacing: .08em; color: var(--mute); text-transform: uppercase; }
+      h1 { font-size: 2rem; line-height: 1.25; margin: .4em 0 .3em; }
+      .tagline { color: var(--mute); margin-bottom: 2.5rem; }
+      .grid { display: grid; gap: 16px; }
+      .card { border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; background: #fff; }
+      .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+      .card p { margin: 0; color: var(--mute); font-size: .95rem; }
+      .meta { font-size: 13px; color: var(--mute); }
+      .qa { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
+      .qa h3 { font-size: .9rem; color: var(--accent); margin: 0 0 4px; }
+      .qa p { margin: 0 0 12px; color: var(--ink); font-size: .95rem; }
+      .btn { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 1px solid var(--ink); border-radius: 999px; font-size: .9rem; text-decoration: none; }
+      footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <slot />
+      <footer>
+        One Mac · 造物间 —— 一台 Mac，造一切。<a href="/works/">全部造物</a>
+      </footer>
+    </div>
+  </body>
+</html>
