@@ -14,13 +14,21 @@ const jsonld = {
 <Base title="One Mac · 造物间 —— 一台 Mac 能造出什么" jsonld={jsonld}>
   <div class="wrap-wide">
     <p class="brand">One Mac · 造物间</p>
-    <h1>一台 Mac，能造出什么？</h1>
-    <p class="tagline">
-      这个站上所有东西都由同一台 MacBook 造出来：游戏、3D 世界、交互实验、实用小工具。
-      每一件都有独立档案页——为什么造、怎么用、往哪长，三问写清。不收藏别人的，只展自己的。
-    </p>
-    <p class="count">{works.length} 件在展 · 全部一台 Mac 造 · 持续上新</p>
-    <div class="grid">
+    <div class="hero">
+      <div>
+        <h1>一台 Mac，能<em>造</em>出什么？</h1>
+        <p class="tagline">
+          这个站上所有东西都由同一台 MacBook 造出来：游戏、3D 世界、交互实验、实用小工具。
+          每一件都有独立档案页——为什么造、怎么用、往哪长，三问写清。不收藏别人的，只展自己的。
+        </p>
+        <p class="count"><strong>{works.length} 件在展</strong> · 全部一台 Mac 造 · 持续上新</p>
+      </div>
+      <figure class="hose-open hero-hose">
+        <hose-button id="enter-works"></hose-button>
+        <figcaption>按他，进造物间</figcaption>
+      </figure>
+    </div>
+    <div class="grid" id="works">
       {works.map((w) => (
         <a class="card" href={`/works/${w.slug}/`}>
           <img src={w.cover} alt={w.name} width="1200" height="750" loading="lazy" />
@@ -32,5 +40,27 @@ const jsonld = {
         </a>
       ))}
     </div>
+    <div class="workshop">
+      <h2>给工友留活儿</h2>
+      <div class="workshop-row">
+        <hose-input id="request-input" placeholder="想看什么造物？写下来" maxlength="30" label="留活儿"></hose-input>
+        <figure class="hose-open">
+          <hose-button id="submit-request">递活儿</hose-button>
+          <figcaption>递给工友，他记性很好</figcaption>
+        </figure>
+        <hose-toast id="request-toast"></hose-toast>
+      </div>
+    </div>
   </div>
 </Base>
+<script>
+  document.getElementById('enter-works')?.addEventListener('click', () =>
+    document.getElementById('works')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  const req = document.getElementById('request-input');
+  const reqToast = document.getElementById('request-toast');
+  document.getElementById('submit-request')?.addEventListener('click', () => {
+    const v = req?.value?.trim();
+    reqToast?.show(v ? `记下了：「${v}」。他排进日程了。` : '空的。他假装没看见。', v ? '已记下' : '空活儿');
+    if (req) req.value = '';
+  });
+</script>

@@ -22,27 +22,49 @@ const jsonld = {
 };
 ---
 <Base title={title} description={w.tagline} jsonld={jsonld}>
-  <div class="wrap">
+  <div class="wrap-wide">
   <p class="brand"><a href="/works/">全部造物</a> · One Mac</p>
   <h1>{w.name}</h1>
   <p class="tagline">{w.tagline}</p>
-  <p>{w.description}</p>
+  <p class="lead">{w.description}</p>
   <p class="meta">技术栈：{w.stack.join(' · ')}</p>
-  <figure class="hose-open">
-    <hose-button id="open-work">{w.entry ? '开造' : '去作者主页'}</hose-button>
-    <figcaption>{w.entry ? '按下去，立刻开造' : '按下去，去作者主页'}</figcaption>
-  </figure>
-  <button class="linklike" id="copy-link">复制档案链接</button>
-  <hose-toast id="copy-toast"></hose-toast>
+  <div class="actions">
+    <figure class="hose-open">
+      <hose-button id="open-work">{w.entry ? '开造' : '去作者主页'}</hose-button>
+      <figcaption>{w.entry ? '按下去，立刻开造' : '按下去，去作者主页'}</figcaption>
+    </figure>
+    <button class="linklike" id="copy-link" style="margin-top:0">复制档案链接</button>
+    <hose-toast id="copy-toast"></hose-toast>
+  </div>
+
+  <div class="checkdesk">
+    <figure>
+      <hose-progress value="100" label="造物完成度" demo></hose-progress>
+      <figcaption>造物完成度——他验收过，完工。</figcaption>
+    </figure>
+    <figure>
+      <hose-rating value="5" label="工友验收"></hose-rating>
+      <figcaption>工友验收：五颗星，拉满。</figcaption>
+    </figure>
+  </div>
 
   <script define:vars={{ entry: w.entry, url: `https://onemac.fun/works/${w.slug}/` }}>
     const open = document.getElementById('open-work');
     if (open) open.addEventListener('click', () => window.open(entry || 'https://jerrybobai.github.io', '_blank', 'noopener'));
     const toast = document.getElementById('copy-toast');
     const copy = document.getElementById('copy-link');
-    if (copy && toast) copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); toast.show('档案链接已复制', '已复制'); }
-      catch { toast.show('复制失败，手动复制吧', '失败'); }
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove();
+      toast.show(ok ? '档案链接已复制' : '复制失败，手动复制吧', ok ? '已复制' : '失败');
+    };
+    if (copy && toast) copy.addEventListener('click', () => {
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url)
+        .then(() => toast.show('档案链接已复制', '已复制'))
+        .catch(fallback);
+      else fallback();
     });
   </script>
 

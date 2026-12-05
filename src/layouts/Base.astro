@@ -25,6 +25,11 @@ const canonical = new URL(Astro.url.pathname, site);
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <script defer src="/hose/button.js"></script>
     <script defer src="/hose/toast.js"></script>
+    <script defer src="/hose/toggle.js"></script>
+    <script defer src="/hose/progress.js"></script>
+    <script defer src="/hose/rating.js"></script>
+    <script defer src="/hose/input.js"></script>
+    <script defer src="/hose/sfx.js"></script>
     <style is:global>
       :root { --ink: #1c1917; --paper: #faf9f6; --mute: #78716c; --line: #e7e5e4; --accent: #9a3412; }
       * { box-sizing: border-box; }
@@ -33,34 +38,81 @@ const canonical = new URL(Astro.url.pathname, site);
       .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
       .wrap-wide { max-width: 1080px; margin: 0 auto; padding: 48px 20px; }
       .brand { font-size: 13px; letter-spacing: .08em; color: var(--mute); text-transform: uppercase; }
-      h1 { font-size: 2rem; line-height: 1.25; margin: .4em 0 .3em; }
-      .tagline { color: var(--mute); margin-bottom: 2.5rem; }
+      h1 { font-size: clamp(2.1rem, 4.5vw, 2.7rem); line-height: 1.2; margin: .45em 0 .35em; font-weight: 800; letter-spacing: .01em; }
+      h1 em { font-style: normal; color: var(--accent); }
+      .tagline { color: var(--mute); margin-bottom: 2.2rem; max-width: 30em; }
       .grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
       @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
-      .card { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; text-decoration: none; display: block; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-      .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(28,25,23,.08); border-color: var(--mute); }
+      .card { border: 1px solid var(--line); border-radius: 14px; background: var(--card-bg); overflow: hidden; text-decoration: none; display: block; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+      .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(28,25,23,.08); border-color: #d6d3d1; }
+      :root { --card-bg: #ffffff; }
+      html.dark { --paper: #1c1917; --ink: #faf9f6; --mute: #a8a29e; --line: #44403c; --accent: #fb923c; --card-bg: #292524; }
+      html.dark body { background: var(--paper); }
+      html.dark .card:hover { box-shadow: 0 12px 28px rgba(0,0,0,.4); border-color: #57534e; }
+      html.dark footer { border-top-color: var(--line); }
       .card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--line); }
       .card-body { padding: 16px 20px 18px; }
-      .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+      .card h2 { margin: 0 0 6px; font-size: 1.2rem; }
       .card p { margin: 0; color: var(--mute); font-size: .95rem; }
+      .card .meta { font-size: .8rem; letter-spacing: .03em; }
       .count { font-size: 13px; letter-spacing: .06em; color: var(--mute); margin: 0 0 18px; }
+      .count strong { color: var(--accent); font-weight: 700; }
       .meta { font-size: 13px; color: var(--mute); }
       .qa { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
       .qa h3 { font-size: .9rem; color: var(--accent); margin: 0 0 4px; }
       .qa p { margin: 0 0 12px; color: var(--ink); font-size: .95rem; }
+      .lead { font-size: 1.05rem; line-height: 1.85; }
       .btn { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 1px solid var(--ink); border-radius: 999px; font-size: .9rem; text-decoration: none; }
       hose-button { width: 150px; display: inline-block; cursor: pointer; }
-      hose-toast { width: 260px; }
+      hose-toast { position: fixed; right: 28px; bottom: 28px; width: 260px; z-index: 50; }
       .hose-open { margin: 0; display: inline-flex; align-items: flex-end; gap: 14px; }
       .hose-open figcaption { font-size: 13px; color: var(--mute); padding-bottom: 18px; }
       .linklike { border: none; background: none; padding: 0; margin-top: 10px; font: inherit; font-size: .85rem; color: var(--mute); text-decoration: underline; cursor: pointer; }
       footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+      .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
+      .hero-hose { flex-shrink: 0; }
+      .hero-hose hose-button { width: 190px; }
+      @media (max-width: 759px) { .hero { flex-direction: column-reverse; align-items: flex-start; gap: 20px; } }
+      .offduty { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+      .duty { display: inline-flex; align-items: center; gap: 12px; }
+      .duty hose-toggle { width: 88px; }
+      .duty span:last-child { line-height: 1; }
+      .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+      .checkdesk { display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-end; margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--line); }
+      .checkdesk figure { margin: 0; display: inline-flex; align-items: flex-end; gap: 12px; }
+      .checkdesk figcaption { font-size: 13px; color: var(--mute); padding-bottom: 12px; }
+      hose-progress { width: 220px; display: inline-block; }
+      hose-rating { width: 200px; display: inline-block; }
+      hose-input { width: 320px; max-width: 100%; display: inline-block; }
+      .workshop { margin-top: 32px; padding-top: 20px; border-top: 1px dashed var(--line); }
+      .workshop h2 { font-size: 1.2rem; margin: 0 0 14px; }
+      .workshop-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
     </style>
   </head>
   <body>
     <slot />
-    <footer><div class="wrap">
-      One Mac · 造物间 —— 一台 Mac，造一切。<a href="/works/">全部造物</a>
+    <footer><div class="wrap offduty">
+      <span>One Mac · 造物间 —— 一台 Mac，造一切。<a href="/works/">全部造物</a></span>
+      <span class="duty"><hose-toggle id="duty-switch" aria-label="下班开关"></hose-toggle><span id="duty-text">下班开关：他在班上</span></span>
     </div></footer>
+    <script>
+      const sw = document.getElementById('duty-switch');
+      const dt = document.getElementById('duty-text');
+      const apply = (off) => {
+        document.documentElement.classList.toggle('dark', off);
+        if (dt) dt.textContent = off ? '下班了。灯已关，手还在动。' : '下班开关：他在班上';
+      };
+      // 跨页记忆：首屏立即恢复；此时 toggle.js（defer）未跑，checked setter 落 attribute，组件 upgrade 时生效
+      const off = localStorage.getItem('duty') === 'off';
+      apply(off);
+      if (sw) {
+        sw.checked = off;
+        sw.addEventListener('change', () => setTimeout(() => {
+          const v = !!sw.checked;
+          apply(v);
+          localStorage.setItem('duty', v ? 'off' : 'on');
+        }, 30));
+      }
+    </script>
   </body>
 </html>

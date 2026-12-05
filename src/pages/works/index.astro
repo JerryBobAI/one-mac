@@ -20,8 +20,16 @@ const jsonld = {
 <Base title={title} description="One Mac 造物间的全部造物清单：游戏、3D 世界、可视化工具与全彩图鉴。" jsonld={jsonld}>
   <div class="wrap-wide">
     <p class="brand">One Mac · 造物间</p>
-    <h1>全部造物</h1>
-    <p class="tagline">目前 {works.length} 件，全部由一台 MacBook 制作。点开任何一件看它的档案。</p>
+    <div class="hero">
+      <div>
+        <h1>全部造物</h1>
+        <p class="tagline">目前 {works.length} 件，全部由一台 MacBook 制作。点开任何一件看它的档案。</p>
+      </div>
+      <figure class="hose-open hero-hose">
+        <hose-button></hose-button>
+        <figcaption>都在这儿了。他挨个擦过。</figcaption>
+      </figure>
+    </div>
     <div class="grid">
       {works.map((w) => (
         <a class="card" href={`/works/${w.slug}/`}>
