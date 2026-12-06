@@ -23,6 +23,16 @@ const jsonld = [
     screenshot: `https://onemac.fun${w.cover}`,
     author: { '@type': 'Person', name: 'Jerry', url: 'https://jerrybobai.github.io' },
     keywords: w.stack.join(', '),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      { '@type': 'Question', name: `为什么造 ${w.name}？`, acceptedAnswer: { '@type': 'Answer', text: w.preQuestion } },
+      { '@type': 'Question', name: `${w.name} 凭什么值得引用？`, acceptedAnswer: { '@type': 'Answer', text: w.citeQuestion } },
+      { '@type': 'Question', name: `${w.name} 接下来往哪长？`, acceptedAnswer: { '@type': 'Answer', text: w.hookQuestion } },
+    ],
   },
   {
     '@context': 'https://schema.org',
@@ -40,32 +50,25 @@ const jsonld = [
   <p class="brand"><a href="/works/">全部造物</a> · One Mac</p>
   <h1>{w.name}</h1>
   <p class="tagline">{w.tagline}</p>
+
+  {/* 玩看分流：想玩的第一眼就是入口，想看的往下读——按钮区永远首屏 */}
+  <div class="hero-entry">
+    <figure class="hose-open">
+      <hose-button id="open-work">{w.entry ? '开造' : '去作者主页'}</hose-button>
+      <figcaption>{w.entry ? '按下去，立刻玩' : '按下去，去作者主页'}</figcaption>
+    </figure>
+    <p class="entry-note">免费 · 打开即玩 · 无需安装</p>
+    <div class="copy-wrap">
+      <button class="linklike" id="copy-link">复制档案链接</button>
+      <hose-toast id="copy-toast"></hose-toast>
+    </div>
+  </div>
+
   <figure class="showcase">
     <img src={w.cover} alt={`${w.name} 截图`} width="1200" height="750" />
   </figure>
   <p class="lead">{w.description}</p>
   <p class="meta">技术栈：{w.stack.join(' · ')}</p>
-  <div class="actions">
-    <figure class="hose-open">
-      <hose-button id="open-work">{w.entry ? '开造' : '去作者主页'}</hose-button>
-      <figcaption>{w.entry ? '按下去，立刻开造' : '按下去，去作者主页'}</figcaption>
-    </figure>
-    <div class="copy-wrap">
-      <button class="linklike" id="copy-link" style="margin-top:0">复制档案链接</button>
-      <hose-toast id="copy-toast"></hose-toast>
-    </div>
-  </div>
-
-  <div class="checkdesk">
-    <figure>
-      <hose-progress value="100" label="造物完成度" demo></hose-progress>
-      <figcaption>造物完成度——他验收过，完工。</figcaption>
-    </figure>
-    <figure>
-      <hose-rating value="5" label="工友验收"></hose-rating>
-      <figcaption>工友验收：五颗星，拉满。</figcaption>
-    </figure>
-  </div>
 
   <script define:vars={{ entry: w.entry, url: `https://onemac.fun/works/${w.slug}/` }}>
     const open = document.getElementById('open-work');
@@ -97,6 +100,17 @@ const jsonld = [
     <p>{w.hookQuestion}</p>
   </div>
 
+  <div class="checkdesk">
+    <figure>
+      <hose-progress value="100" label="造物完成度" demo></hose-progress>
+      <figcaption>造物完成度——他验收过，完工。</figcaption>
+    </figure>
+    <figure>
+      <hose-rating value="5" label="工友验收"></hose-rating>
+      <figcaption>工友验收：五颗星，拉满。</figcaption>
+    </figure>
+  </div>
+
   <div class="related">
     <h2>相关造物</h2>
     <div class="related-grid">
@@ -111,13 +125,16 @@ const jsonld = [
   </div>
 </Base>
 <style>
-  /* 详情页 scoped：首屏操作区与就近反馈 */
-  .actions { flex-direction: row; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
-  .actions hose-button { width: 210px; }
-  .actions .hose-open figcaption { font-size: 14px; padding-bottom: 24px; }
-  .copy-wrap { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 24px; }
-  .copy-wrap hose-toast { position: static; width: 170px; }
-  .showcase { margin: 14px 0 18px; }
+  /* 详情页 scoped：玩看分流——入口区首屏可见，反馈就近（toast 永远贴着复制按钮） */
+  .hero-entry { display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap; padding: 2px 0 12px; }
+  .hero-entry hose-button { width: 250px; }
+  .hero-entry .hose-open figcaption { font-size: 15px; padding-bottom: 26px; }
+  .entry-note { font-size: 14px; letter-spacing: .04em; color: var(--mute); margin: 0; padding-bottom: 28px; }
+  .copy-wrap { position: relative; }
+  .copy-wrap .linklike { margin-top: 0; padding-bottom: 28px; }
+  /* toast 绝对定位挂按钮上方：不占布局（消灭 idle 空白），弹出永远就近 */
+  .copy-wrap hose-toast { position: absolute; left: 0; bottom: 72px; width: 170px; }
+  .showcase { margin: 16px 0 18px; }
   .showcase img { width: 100%; height: 382px; object-fit: cover; display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--line); }
   .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
   .related { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
