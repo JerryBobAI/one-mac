@@ -105,15 +105,9 @@ const ogImage = image ? new URL(image, site).href : null;
       /* Turnstile 悬浮输入框下方不占布局：果冻只跟输入框对齐，验证框出来不拽果冻；
          下方预留 80px 给它显示 */
       .workshop-row .req-pad { position: relative; flex: 1 1 460px; max-width: 640px; }
-      /* 原生便签 input（hose-input 是 canvas 等比缩放组件，拉宽必整体放大——
-         用户要「横向长、高度字号不变」，只能用原生）：米黄纸底对齐站点纸感 */
-      .workshop-row .req-input {
-        width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 15px;
-        color: var(--ink, #292524); background: #fffdf5;
-        border: 2px solid #3f3a34; border-radius: 10px; outline: none;
-        transition: border-color .18s ease, transform .18s ease;
-      }
-      .workshop-row .req-input:focus { border-color: #b45309; transform: rotate(-0.4deg); }
+      /* hose-input 横向自适应版（public/hose/input.js 已改 fit：宽度跟 host 拉伸、
+         高度锁定 210px 不整体放大）——拉满 req-pad 宽 */
+      .workshop-row hose-input { width: 100%; }
       .workshop-row .cf-turnstile { position: absolute; top: 100%; left: 0; margin-top: 8px; }
       /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
       .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
@@ -121,11 +115,11 @@ const ogImage = image ? new URL(image, site).href : null;
       .note-wall li:last-child { border-bottom: none; }
       .note-wall .note-txt { overflow-wrap: anywhere; }
       .note-wall .note-meta { flex: none; font-size: 12px; color: var(--mute); font-family: ui-monospace, monospace; }
-      /* 果冻提交区：figcaption 绝对定位悬到果冻下方（不占 flex 高度），
-         flex-end 才能真正把果冻底和输入框底对齐（2026-12-06 用户反馈「这一排要底对齐」）；
-         反馈也显示在 caption 位置——果冻先退场消失，再在原地出文字（用户裁决的交互） */
-      /* 原生 input 无画布留白，flex-end 直接齐输入框底，无需补差 */
-      .workshop-row figure.hose-open { position: relative; margin: 0; }
+      /* 果冻提交区：figcaption 绝对定位悬到果冻下方（不占 flex 高度）；
+         反馈也显示在 caption 位置——果冻先退场消失，再在原地出文字（用户裁决的交互）。
+         hose-input 画布下部留白（field 视觉底距画布底 48px，headless 实测）——
+         果冻 margin-bottom 补差，flex-end 才齐 field 视觉底（2026-12-06） */
+      .workshop-row figure.hose-open { position: relative; margin: 0 0 48px; }
       .workshop-row figure.hose-open figcaption {
         position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
         white-space: nowrap; padding-top: 10px;

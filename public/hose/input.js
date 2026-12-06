@@ -17,7 +17,13 @@ class HoseInput extends fx.Base {
       box-shadow:inset 0 0 0 4px var(--hose-field,#7d9fae),inset 0 0 0 6px ${INK},0 4px 0 rgba(37,29,22,.22);font:400 23px/1 ${FACE};outline:none;caret-color:#e4472c}
     .field::placeholder{color:#9a8463;opacity:1}
     .field:focus-visible{box-shadow:inset 0 0 0 4px var(--hose-field-focus,#e4472c),inset 0 0 0 6px ${INK},0 4px 0 rgba(37,29,22,.22)}
-    .field:disabled{opacity:.6;cursor:not-allowed}`;
+    .field:disabled{opacity:.6;cursor:not-allowed}
+    /* 横向自适应模式（onemac 首页工单）：宽度跟 host 拉伸、高度锁定，不做整体等比缩放——
+       覆盖 Base 拼的 :host aspect-ratio 与 .box 固定宽（constructor.css 拼在后面，同名胜出）。
+       fit() 同步 override：canvas 按 clientWidth 给像素，笔尖活动范围 maxX() 动态放宽 */
+    :host{width:100%;min-width:260px;height:210px;aspect-ratio:auto}
+    .box{width:100%;height:210px}
+    .field{left:14px;right:14px;width:auto}`;
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
   get value() { return this.ready ? this.i.value : this.getAttribute('value') || ''; }
@@ -38,10 +44,12 @@ class HoseInput extends fx.Base {
     const A = { pen: art('pen') };
     let x = null, typed = -9, walked = 0, focused = false;
     const shown = (s) => (secret ? '•'.repeat(s.length) : s);
+    // 横向自适应：field 随 host 变宽，笔尖能走到的最右端跟着放宽（原始 222 = 300 - 78）
+    const maxX = () => Math.max(MAXX, (this.clientWidth || 300) - 78);
     // where the caret is, so that is where the nib goes
     const target = () => {
       const v = input.value; let at = v.length; if (focused) { try { at = input.selectionStart ?? v.length; } catch {} }   // email fields do not say where the caret is
-      return clamp(TX + (v ? widthOf(shown(v.slice(0, at)), 23) : focused ? 0 : widthOf(input.placeholder, 23) + 6) - input.scrollLeft, TX, MAXX);
+      return clamp(TX + (v ? widthOf(shown(v.slice(0, at)), 23) : focused ? 0 : widthOf(input.placeholder, 23) + 6) - input.scrollLeft, TX, maxX());
     };
     const tell = () => { const n = input.value.length, max = input.maxLength; say(n === 0 ? '写点什么。笔都准备好了。' : n === 1 ? '就一个字。他在攒劲。' : max > 0 && n >= max ? `已经 ${n} 个字。墨水就这么多。` : `${n} 个字。他越写越来劲。`); };
     // quiet is a value set from code: no hop
@@ -67,6 +75,17 @@ class HoseInput extends fx.Base {
         g.fillStyle = INK; g.beginPath(); g.arc(nx + Math.cos(a) * r, ny + Math.sin(a) * r + q * q * 10, s, 0, TAU); g.fill();
       }
     };
+  }
+  // 横向自适应模式：不整体等比缩放（Base.fit 是 scale(clientWidth/W)，拉宽=整体放大，
+  // onemac 用户明确不要）——canvas 按 clientWidth 给像素、高度锁定，重绑 begin 清全宽
+  fit() {
+    const w = Math.round(this.clientWidth || this.W), h = this.H;
+    const r = Math.min(4, Math.max(2, window.devicePixelRatio || 1));
+    this.ratio = r; this.scale = 1;
+    const cw = Math.round(w * r), ch = Math.round(h * r);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; if (fx.paused && this.frame) this.frame(fx.now, 0); }
+    const g = this.g;
+    g.begin = () => { g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.lineJoin = 'round'; g.lineCap = 'round'; g.imageSmoothingQuality = 'high'; };
   }
 }
 fx.define('hose-input', HoseInput);
