@@ -4,9 +4,12 @@ const {
   title = 'One Mac · 造物间',
   description = '一台 Mac 能造出的一切：游戏、3D 世界、交互实验与实用小工具，每个都有可打开的档案页。',
   jsonld = null,
+  image = null,
 } = Astro.props;
 const site = Astro.site ?? 'https://onemac.fun';
 const canonical = new URL(Astro.url.pathname, site);
+const jsonlds = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
+const ogImage = image ? new URL(image, site).href : null;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -21,8 +24,10 @@ const canonical = new URL(Astro.url.pathname, site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
     <meta name="generator" content={Astro.generator} />
-    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    {jsonlds.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
     <script defer src="/hose/button.js"></script>
     <script defer src="/hose/toast.js"></script>
     <script defer src="/hose/toggle.js"></script>
@@ -49,7 +54,6 @@ const canonical = new URL(Astro.url.pathname, site);
       html.dark { --paper: #1c1917; --ink: #faf9f6; --mute: #a8a29e; --line: #44403c; --accent: #fb923c; --card-bg: #292524; }
       html.dark body { background: var(--paper); }
       html.dark .card:hover { box-shadow: 0 12px 28px rgba(0,0,0,.4); border-color: #57534e; }
-      html.dark footer { border-top-color: var(--line); }
       .card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--line); }
       .card-body { padding: 16px 20px 18px; }
       .card h2 { margin: 0 0 6px; font-size: 1.2rem; }
@@ -68,12 +72,13 @@ const canonical = new URL(Astro.url.pathname, site);
       .hose-open { margin: 0; display: inline-flex; align-items: flex-end; gap: 14px; }
       .hose-open figcaption { font-size: 13px; color: var(--mute); padding-bottom: 18px; }
       .linklike { border: none; background: none; padding: 0; margin-top: 10px; font: inherit; font-size: .85rem; color: var(--mute); text-decoration: underline; cursor: pointer; }
-      footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+      footer { margin-top: 4rem; color: var(--mute); font-size: 13px; }
+      .fwrap { padding-top: 0; }
       .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
       .hero-hose { flex-shrink: 0; }
       .hero-hose hose-button { width: 190px; }
       @media (max-width: 759px) { .hero { flex-direction: column-reverse; align-items: flex-start; gap: 20px; } }
-      .offduty { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+      .offduty { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1.5rem; }
       .duty { display: inline-flex; align-items: flex-end; gap: 12px; }
       .duty hose-toggle { width: 88px; }
       .duty span:last-child { line-height: 1; padding-bottom: 17px; }
@@ -92,10 +97,10 @@ const canonical = new URL(Astro.url.pathname, site);
   </head>
   <body>
     <slot />
-    <footer><div class="wrap-wide offduty">
+    <footer><div class="wrap-wide fwrap"><div class="offduty">
       <span>One Mac · 造物间 —— 一台 Mac，造一切。<a href="/works/">全部造物</a></span>
       <span class="duty"><hose-toggle id="duty-switch" aria-label="下班开关"></hose-toggle><span id="duty-text">下班开关：他在班上</span></span>
-    </div></footer>
+    </div></div></footer>
     <script>
       const sw = document.getElementById('duty-switch');
       const dt = document.getElementById('duty-text');

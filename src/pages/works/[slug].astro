@@ -7,21 +7,35 @@ export function getStaticPaths() {
 }
 
 const { w } = Astro.props;
+const related = works.filter((x) => x.slug !== w.slug);
 const title = `${w.name} · One Mac 造物间`;
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: w.name,
-  url: `https://onemac.fun/works/${w.slug}/`,
-  description: w.description,
-  applicationCategory: 'WebApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'zh-CN',
-  author: { '@type': 'Person', name: 'Jerry', url: 'https://jerrybobai.github.io' },
-  keywords: w.stack.join(', '),
-};
+const pageUrl = `https://onemac.fun/works/${w.slug}/`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: w.name,
+    url: pageUrl,
+    description: w.description,
+    applicationCategory: 'WebApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'zh-CN',
+    screenshot: `https://onemac.fun${w.cover}`,
+    author: { '@type': 'Person', name: 'Jerry', url: 'https://jerrybobai.github.io' },
+    keywords: w.stack.join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: 'https://onemac.fun/' },
+      { '@type': 'ListItem', position: 2, name: '全部造物', item: 'https://onemac.fun/works/' },
+      { '@type': 'ListItem', position: 3, name: w.name, item: pageUrl },
+    ],
+  },
+];
 ---
-<Base title={title} description={w.tagline} jsonld={jsonld}>
+<Base title={title} description={w.tagline} jsonld={jsonld} image={w.cover}>
   <div class="wrap-wide">
   <p class="brand"><a href="/works/">全部造物</a> · One Mac</p>
   <h1>{w.name}</h1>
@@ -33,8 +47,10 @@ const jsonld = {
       <hose-button id="open-work">{w.entry ? '开造' : '去作者主页'}</hose-button>
       <figcaption>{w.entry ? '按下去，立刻开造' : '按下去，去作者主页'}</figcaption>
     </figure>
-    <button class="linklike" id="copy-link" style="margin-top:0">复制档案链接</button>
-    <hose-toast id="copy-toast"></hose-toast>
+    <div class="copy-wrap">
+      <button class="linklike" id="copy-link" style="margin-top:0">复制档案链接</button>
+      <hose-toast id="copy-toast"></hose-toast>
+    </div>
   </div>
 
   <div class="checkdesk">
@@ -69,6 +85,7 @@ const jsonld = {
   </script>
 
   <div class="qa">
+    <h2>前世今生</h2>
     <h3>为什么造它</h3>
     <p>{w.preQuestion}</p>
     <h3>它怎么被引用</h3>
@@ -76,5 +93,32 @@ const jsonld = {
     <h3>它往哪长</h3>
     <p>{w.hookQuestion}</p>
   </div>
+
+  <div class="related">
+    <h2>相关造物</h2>
+    <div class="related-grid">
+      {related.map((x) => (
+        <a class="mini" href={`/works/${x.slug}/`}>
+          <strong>{x.name}</strong>
+          <span>{x.tagline}</span>
+        </a>
+      ))}
+    </div>
+  </div>
   </div>
 </Base>
+<style>
+  /* 详情页 scoped：首屏操作区与就近反馈 */
+  .actions { flex-direction: row; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+  .actions hose-button { width: 210px; }
+  .actions .hose-open figcaption { font-size: 14px; padding-bottom: 24px; }
+  .copy-wrap { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 24px; }
+  .copy-wrap hose-toast { position: static; width: 170px; }
+  .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
+  .related { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
+  .related-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .mini { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; background: var(--card-bg); transition: transform .18s ease, border-color .18s ease; }
+  .mini:hover { transform: translateY(-2px); border-color: #d6d3d1; }
+  .mini strong { font-size: .95rem; }
+  .mini span { color: var(--mute); font-size: .85rem; }
+</style>
