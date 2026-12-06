@@ -94,57 +94,63 @@ const jsonld = [
   </script>
 
   <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer crossorigin="anonymous"></script>
-  <script>
-    // 留言墙：GET 渲染走 textContent（防注入的最后一道闸），POST 带 Turnstile token
-    const wall = document.getElementById('note-wall');
-    const input = document.getElementById('note-input');
-    const send = document.getElementById('note-send');
+  <script is:inline>
+    // 留言墙：GET 渲染走 textContent（防注入的最后一道闸），POST 带 Turnstile token。
+    // is:inline 原样输出 + 全 ES2017 语法（禁 ?. / ??）：不依赖 Astro 打包转译，
+    // 打包后的 module script 在个别浏览器/扩展环境整体不执行时连兜底都会死（2026-12-06 用户三轮「回车没反应」实证嫌疑）
+    console.log('[notes] script v4 loaded');
+    // classic inline 同步执行时 DOM 元素还没解析出来（module 版有 defer 语义没这问题）——
+    // 必须 defer 到 DOMContentLoaded，否则 getElementById 全 null、监听静默不绑
+    document.addEventListener('DOMContentLoaded', function () {
+    var wall = document.getElementById('note-wall');
+    var input = document.getElementById('note-input');
+    var send = document.getElementById('note-send');
     // 反馈就近原则：留言用自己的 toast 弹在果冻小人上方——复用首屏 copy-toast 会弹在
     // 两屏之外（2026-12-06 用户实测「回车没反应」的真因：提示弹了但在视口外）
-    const noteToast = document.getElementById('note-toast');
-    const fmt = (at) => {
-      const d = new Date(at);
-      const p = (x) => String(x).padStart(2, '0');
-      return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    var noteToast = document.getElementById('note-toast');
+    var fmt = function (at) {
+      var d = new Date(at);
+      var p = function (x) { return String(x).padStart(2, '0'); };
+      return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
     };
-    const addNote = (t, at) => {
-      const li = document.createElement('li');
-      const txt = document.createElement('span');
+    var addNote = function (t, at) {
+      var li = document.createElement('li');
+      var txt = document.createElement('span');
       txt.className = 'note-txt';
       txt.textContent = t; // 唯一渲染路径：textContent 不解析任何标签
-      const meta = document.createElement('time');
+      var meta = document.createElement('time');
       meta.className = 'note-meta';
       meta.textContent = fmt(at);
       li.append(txt, meta);
       wall.prepend(li);
     };
-    // 反馈绝不静默：hose-toast 没就绪（脚本被扩展拦/缓存窗口）时退原生 placeholder+抖动，
-    // 否则 toast.show 不存在 → optional chaining 静默跳过 → 用户感知「按了没反应」
-    const say = (msg, tag) => {
-      if (noteToast?.show) {
+    // 反馈绝不静默：hose-toast 没就绪（脚本被扩展拦/缓存窗口）时退原生 placeholder+抖动
+    var say = function (msg, tag) {
+      if (noteToast && noteToast.show) {
         noteToast.show(msg, tag);
         return;
       }
       if (input) {
         input.placeholder = msg;
         input.classList.add('note-shake');
-        setTimeout(() => input.classList.remove('note-shake'), 1500);
+        setTimeout(function () { input.classList.remove('note-shake'); }, 1500);
       }
     };
-    const loadNotes = () =>
+    var loadNotes = function () {
       fetch('/api/notes')
-        .then((r) => r.json())
-        .then((d) => (d.notes ?? []).forEach((n) => addNote(n.t, n.at)))
-        .catch(() => {});
+        .then(function (r) { return r.json(); })
+        .then(function (d) { (d.notes || []).forEach(function (n) { addNote(n.t, n.at); }); })
+        .catch(function () {});
+    };
     loadNotes();
 
-    const sendNote = () => {
-      const text = (input?.value ?? '').trim();
+    var sendNote = function () {
+      var text = (input && input.value ? input.value : '').trim();
       if (!text) {
         say('先写句话再递', '还没写');
         return;
       }
-      const token = window.turnstile?.getResponse?.();
+      var token = window.turnstile && window.turnstile.getResponse ? window.turnstile.getResponse() : undefined;
       if (!token) {
         // Turnstile 无感通过通常 1-3s——等它就绪自动续递，不用再按一次
         say('工友在确认你不是机器人…', '稍等');
@@ -153,45 +159,47 @@ const jsonld = [
       }
       postNote(text, token);
     };
-    const waitToken = (text, n) => {
+    var waitToken = function (text, n) {
       if (n >= 8) {
         say('人机确认没出来，刷新页面再试试', '卡住了');
         return;
       }
-      setTimeout(() => {
-        const token = window.turnstile?.getResponse?.();
+      setTimeout(function () {
+        var token = window.turnstile && window.turnstile.getResponse ? window.turnstile.getResponse() : undefined;
         if (token) postNote(text, token);
         else waitToken(text, n + 1);
       }, 1500);
     };
-    const postNote = (text, token) => {
+    var postNote = function (text, token) {
       say('递过去了…', '递');
       fetch('/api/notes', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, cfToken: token }),
+        body: JSON.stringify({ text: text, cfToken: token }),
       })
-        .then(async (r) => {
+        .then(function (r) {
           if (r.status === 201) {
             addNote(text, Date.now());
             input.value = '';
-            window.turnstile?.reset?.(); // 下一条留言要新 token
+            if (window.turnstile && window.turnstile.reset) window.turnstile.reset(); // 下一条留言要新 token
             say('活儿留好了，工友收到', '收到');
-          } else {
-            const d = await r.json().catch(() => ({}));
-            const why =
+            return;
+          }
+          r.json().catch(function () { return {}; }).then(function (d) {
+            var why =
               d.error === 'rate-limited' ? '今天递太多了，明天再来' :
               d.error === 'challenge-failed' ? '人机确认没过，再试一次' :
               d.error === 'bad-text' ? '留言得有内容，最多 140 字' : '没递到，稍后再试';
             say(why, '没成');
-            window.turnstile?.reset?.();
-          }
+            if (window.turnstile && window.turnstile.reset) window.turnstile.reset();
+          });
         })
-        .catch(() => say('网络打了个盹，再试一次', '没成'));
+        .catch(function () { say('网络打了个盹，再试一次', '没成'); });
     };
-    send?.addEventListener('click', sendNote);
-    input?.addEventListener('keydown', (e) => {
+    if (send) send.addEventListener('click', sendNote);
+    if (input) input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') sendNote();
+    });
     });
   </script>
 
