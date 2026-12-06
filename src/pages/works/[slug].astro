@@ -93,6 +93,77 @@ const jsonld = [
     });
   </script>
 
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer crossorigin="anonymous"></script>
+  <script>
+    // 留言墙：GET 渲染走 textContent（防注入的最后一道闸），POST 带 Turnstile token
+    const wall = document.getElementById('note-wall');
+    const input = document.getElementById('note-input');
+    const send = document.getElementById('note-send');
+    const noteToast = document.getElementById('copy-toast');
+    const fmt = (at) => {
+      const d = new Date(at);
+      const p = (x) => String(x).padStart(2, '0');
+      return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    };
+    const addNote = (t, at) => {
+      const li = document.createElement('li');
+      const txt = document.createElement('span');
+      txt.className = 'note-txt';
+      txt.textContent = t; // 唯一渲染路径：textContent 不解析任何标签
+      const meta = document.createElement('time');
+      meta.className = 'note-meta';
+      meta.textContent = fmt(at);
+      li.append(txt, meta);
+      wall.prepend(li);
+    };
+    const loadNotes = () =>
+      fetch('/api/notes')
+        .then((r) => r.json())
+        .then((d) => (d.notes ?? []).forEach((n) => addNote(n.t, n.at)))
+        .catch(() => {});
+    loadNotes();
+
+    const sendNote = () => {
+      const text = (input?.value ?? '').trim();
+      if (!text) {
+        noteToast?.show('先写句话再递', '还没写');
+        return;
+      }
+      const token = window.turnstile?.getResponse?.();
+      if (!token) {
+        noteToast?.show('工友在确认你不是机器人，稍等一下', '稍等');
+        return;
+      }
+      noteToast?.show('递过去了…', '递');
+      fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text, cfToken: token }),
+      })
+        .then(async (r) => {
+          if (r.status === 201) {
+            addNote(text, Date.now());
+            input.value = '';
+            window.turnstile?.reset?.(); // 下一条留言要新 token
+            noteToast?.show('活儿留好了，工友收到', '收到');
+          } else {
+            const d = await r.json().catch(() => ({}));
+            const why =
+              d.error === 'rate-limited' ? '今天递太多了，明天再来' :
+              d.error === 'challenge-failed' ? '人机确认没过，再试一次' :
+              d.error === 'bad-text' ? '留言得有内容，最多 140 字' : '没递到，稍后再试';
+            noteToast?.show(why, '没成');
+            window.turnstile?.reset?.();
+          }
+        })
+        .catch(() => noteToast?.show('网络打了个盹，再试一次', '没成'));
+    };
+    send?.addEventListener('click', sendNote);
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendNote();
+    });
+  </script>
+
   <div class="qa">
     <h2>前世今生</h2>
     <h3>为什么造它</h3>
@@ -112,6 +183,29 @@ const jsonld = [
       <hose-rating value="5" label="工友验收"></hose-rating>
       <figcaption>工友验收：五颗星，拉满。</figcaption>
     </figure>
+  </div>
+
+  {/* 给工友留活儿：便签 + 果冻小人（hose-button 就是「递」的动作本体）。留言墙
+      textContent 渲染——存纯文本、吐 JSON、渲染不过 innerHTML，恶意脚本无路径 */}
+  <div class="notes-sec">
+    <h2>给工友留活儿</h2>
+    <div class="notes-stage">
+      <div class="note-pad">
+        <input
+          id="note-input"
+          type="text"
+          maxlength="140"
+          placeholder="给工友留句话，他记性很好（140 字）"
+          aria-label="留言内容"
+        />
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGiwCiFSXMd0-f-6"></div>
+      </div>
+      <figure class="note-send">
+        <hose-button id="note-send"></hose-button>
+        <figcaption>递给工友，他记性很好</figcaption>
+      </figure>
+    </div>
+    <ul id="note-wall" class="note-wall" aria-live="polite"></ul>
   </div>
 
   <div class="related">
@@ -146,6 +240,28 @@ const jsonld = [
   .showcase { margin: 16px 0 18px; }
   .showcase img { width: 100%; height: 382px; object-fit: cover; display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--line); }
   .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
+  /* 给工友留活儿：便签 + 果冻小人。便签纸底对齐站点纸感，果冻就是「递」的动作本体 */
+  .notes-sec { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
+  .notes-sec h2 { font-size: 1.3rem; margin: 0 0 14px; }
+  .notes-stage { display: flex; align-items: flex-start; gap: 30px; flex-wrap: wrap; }
+  .note-pad { flex: 1 1 300px; }
+  .note-pad input {
+    width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 15px;
+    color: var(--ink, #292524); background: #fffdf5; /* 便签米黄纸底 */
+    border: 2px solid #3f3a34; border-radius: 10px; outline: none;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .note-pad input:focus { border-color: #b45309; transform: rotate(-0.4deg); }
+  .note-pad .cf-turnstile { margin-top: 10px; }
+  .note-send { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .note-send hose-button { width: 180px; }
+  .note-send figcaption { font-size: 13px; font-weight: 600; color: var(--accent); padding-top: 10px; }
+  /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
+  .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
+  .note-wall li { display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); }
+  .note-wall li:last-child { border-bottom: none; }
+  .note-wall .note-txt { overflow-wrap: anywhere; } /* 恶意超长无空格串不断行 */
+  .note-wall .note-meta { flex: none; font-size: 12px; color: var(--mute); font-family: ui-monospace, monospace; }
   .related { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
   .related-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
   .mini { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; background: var(--card-bg); transition: transform .18s ease, border-color .18s ease; }

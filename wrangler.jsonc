@@ -12,5 +12,11 @@
       "binding": "AUDIO",
       "bucket_name": "onemac-audio"
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "54e8adcde935433d910af58caa939955"
+    }
   ]
 }
