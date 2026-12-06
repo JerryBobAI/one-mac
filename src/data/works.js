@@ -41,7 +41,7 @@ export const works = [
     slug: 'otherworld-ride',
     sortKey: 'other',
     featured: true,
-    added: '2026-11-25', category: '3D 世界',
+    added: '2026-11-25', category: '游戏',
     name: 'OTHERWORLD RIDE',
     tagline: '40+ 浮空世界的无尽摩托骑行，掉下去弹回来',
     description:
@@ -106,7 +106,7 @@ export const works = [
   {
     slug: 'yinshi',
     sortKey: 'yin',
-    added: '2026-11-25', category: '工具',
+    added: '2026-11-25', category: '教育',
     name: '吟诗',
     tagline: '一张宣纸一首诗，字上带拼音——72 首小学必背古诗',
     description:
