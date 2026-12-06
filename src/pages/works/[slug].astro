@@ -139,7 +139,7 @@ const jsonld = [
   /* toast 绝对定位挂按钮上方：不占布局，弹出永远就近。
      max-width:none 必须显式给——hose 组件 shadow 里 :host{max-width:100%}，absolute 后包含块是
      81px 宽的 .copy-wrap，toast 会被压成 81×57 迷你尺寸（2026-12-06 线上实锤） */
-  .copy-wrap hose-toast { position: absolute; left: -44px; bottom: -17px; width: 170px; max-width: none; }
+  .copy-wrap hose-toast { position: absolute; left: -44px; bottom: 2px; width: 170px; max-width: none; }
   /* toast 弹出期间藏「复制档案链接」——烤面包机的「已复制」已经把话说完了，字不用再重复一遍；
      visibility 保占位，收回（含 3.6s 自动/点击/复制失败）后按钮原位回来 */
   .copy-wrap:has(hose-toast[up]) .linklike { visibility: hidden; }
