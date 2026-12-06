@@ -19,6 +19,9 @@ const ogImage = image ? new URL(image, site).href : null;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <!-- 双声明：PNG 给 Google favicon 抓取（SVG 里 <text> 依赖系统字体，渲染管线不可靠，
+         2026-12-07 搜索结果 favicon=默认地球占位实锤）；SVG 继续给现代浏览器 -->
+    <link rel="icon" href="/favicon.png" sizes="128x128" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="google-site-verification" content="9k1wN-xWKLKSSXxhJB28sefxR-_iHuIpp2sHl8lkJak" />
     <meta property="og:type" content="website" />
