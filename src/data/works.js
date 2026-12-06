@@ -7,7 +7,7 @@ export const works = [
     slug: 'word-beat',
     sortKey: 'dan',
     featured: true,
-    added: '2026-12-06', category: '游戏',
+    added: '2026-12-06', category: '教育',
     name: '单词节拍 Word Beat',
     tagline: '音节就是节拍——把每周拼写词表打成一局音游',
     description:
@@ -24,7 +24,7 @@ export const works = [
     slug: 'bead-string',
     sortKey: 'zhu',
     featured: true,
-    added: '2026-12-06', category: '游戏',
+    added: '2026-12-06', category: '教育',
     name: '穿珠手链 Bead String',
     tagline: '同色归类穿珠成链——穿好的单词手链挂上小木屋展示柜',
     description:
