@@ -59,7 +59,7 @@ const jsonld = {
 </Base>
 <script>
   document.getElementById('enter-works')?.addEventListener('click', () =>
-    document.getElementById('works')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    window.location.href = '/works/');
   const req = document.getElementById('request-input');
   const reqToast = document.getElementById('request-toast');
   document.getElementById('submit-request')?.addEventListener('click', () => {

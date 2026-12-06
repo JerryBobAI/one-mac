@@ -39,6 +39,7 @@ export const works = [
   {
     slug: 'die-daily',
     sortKey: 'die',
+    featured: true,
     added: '2026-11-14', category: '游戏',
     name: 'Die Daily',
     tagline: '每天死一次的像素小游戏，死得越多学得越快',
@@ -55,7 +56,6 @@ export const works = [
   {
     slug: 'flowdock',
     sortKey: 'flow',
-    featured: true,
     added: '2026-11-10', category: '工具',
     name: 'FlowDock',
     tagline: '把仓库货架搬进 3D 的可视化看板',
