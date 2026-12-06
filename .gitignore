@@ -11,3 +11,7 @@ dist/
 .wrangler/
 # 吟诗朗读音频本地副本（308MB，线上走 R2 代理，仅 serve-all 本地预览用）
 public/yinshi/audio/
+
+# word-beat voice 83MB 与 otherworld-ride 游戏资产 12MB——线上走 worker→R2，本地副本仅 serve-all 预览
+public/word-beat/voice/
+public/otherworld-ride/assets/

@@ -1,12 +1,21 @@
-// /yinshi/audio/* → R2（onemac-audio 桶，key 前缀 yinshi/audio/）。
-// 吟诗的预生成朗读音频（308MB）不上 git：CF 构建机的 assets 没有这个
-// 目录，线上音频请求未命中 assets 时由这里兜底读 R2。本地预览不受影响
-// （serve-all 伺服的 site/audio 是真实文件）。
+// 大资产路由 → R2（onemac-audio 桶）：不上 git 的音频/游戏资产，线上请求
+// 未命中 assets 时由这里兜底读 R2。本地预览不受影响（serve-all 伺服的
+// 项目源仓库/本地副本是真实文件）。
+//   /yinshi/audio/          吟诗朗读 308MB（鲍师傅 TTS + 词级时间戳）
+//   /word-beat/voice/       单词节拍语音 83MB（651 词 / 5678 clips）
+//   /otherworld-ride/assets/ 骑行游戏 GLB 模型 / BGM / 音效 12MB
 // /api/notes → KV 留言板「给工友留活儿」（2026-12-06）。防恶意脚本三道闸：
 // KV 只存纯文本字段、API 只吐 JSON、前端 textContent 渲染（无 innerHTML 路径）；
 // Turnstile 人机验证 + per-IP 每日限流防刷（KV 免费档 1000 写/天本身也是熔断）。
-const AUDIO_PREFIX = "/yinshi/audio/";
-const TYPES = { ".mp3": "audio/mpeg", ".json": "application/json" };
+const R2_ROUTES = {
+  "/yinshi/audio/": "yinshi/audio/",
+  "/word-beat/voice/": "word-beat/voice/",
+  "/otherworld-ride/assets/": "otherworld-ride/assets/",
+};
+const TYPES = {
+  ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".json": "application/json",
+  ".glb": "model/gltf-binary", ".png": "image/png", ".svg": "image/svg+xml",
+};
 
 const NOTE_MAX = 140; // 留言正文上限（短句墙）
 const NOTE_IP_DAILY = 3; // 每 IP 每日写入上限
@@ -22,14 +31,15 @@ const CORS = {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith(AUDIO_PREFIX)) return audio(req, env, url);
+    for (const [path, keyPrefix] of Object.entries(R2_ROUTES)) {
+      if (url.pathname.startsWith(path)) return r2Get(env, keyPrefix + url.pathname.slice(path.length - 1));
+    }
     if (url.pathname === "/api/notes") return notes(req, env);
     return env.ASSETS.fetch(req);
   },
 };
 
-async function audio(req, env, url) {
-  const key = "yinshi/audio" + url.pathname.slice(AUDIO_PREFIX.length - 1);
+async function r2Get(env, key) {
   const obj = await env.AUDIO.get(key);
   if (!obj) return new Response("Not found", { status: 404 });
   const ext = key.slice(key.lastIndexOf("."));
