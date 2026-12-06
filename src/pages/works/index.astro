@@ -32,7 +32,7 @@ const jsonld = {
     </div>
     <div class="grid" id="work-grid">
       {works.map((w) => (
-        <a class="card" href={`/works/${w.slug}/`} data-added={w.added} data-name={w.name} data-cat={w.category}>
+        <a class="card" href={`/works/${w.slug}/`} data-added={w.added} data-name={w.name} data-cat={w.category} data-key={w.sortKey}>
           <img src={w.cover} alt={w.name} width="1200" height="750" loading="lazy" />
           <div class="card-body">
             <h2>{w.name}</h2>
@@ -63,7 +63,7 @@ const jsonld = {
     const m = modes[mi];
     const order = [...cards];
     if (m === 'date') order.sort((a, b) => b.dataset.added.localeCompare(a.dataset.added));
-    else if (m === 'name') order.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, 'zh-Hans-CN'));
+    else if (m === 'name') order.sort((a, b) => a.dataset.key.localeCompare(b.dataset.key));  // sortKey 拼音键：ICU zh collation 会把汉字排在拉丁前，不合直觉
     else if (m === 'cat') {
       const first = new Map();                       // 组间顺序 = 各类别首次出现的策展序（稳定）
       cards.forEach((c) => { if (!first.has(c.dataset.cat)) first.set(c.dataset.cat, curated.get(c)); });
