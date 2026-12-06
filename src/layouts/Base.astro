@@ -101,11 +101,18 @@ const ogImage = image ? new URL(image, site).href : null;
       hose-input { width: 320px; max-width: 100%; display: inline-block; }
       .workshop { margin-top: 32px; padding-top: 20px; border-top: 1px dashed var(--line); }
       .workshop h2 { font-size: 1.2rem; margin: 0 0 14px; }
-      .workshop-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+      .workshop-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; padding-bottom: 80px; }
+      /* Turnstile 悬浮输入框下方不占布局：果冻只跟 hose-input 对齐，验证框出来不拽果冻
+         （与详情页同款修法）；下方预留 80px 给它显示 */
+      .workshop-row .req-pad { position: relative; flex: 1 1 460px; max-width: 640px; }
+      .workshop-row hose-input { width: 100%; }
+      .workshop-row .cf-turnstile { position: absolute; top: 100%; left: 0; margin-top: 8px; }
       /* 果冻提交区：figcaption 绝对定位悬到果冻下方（不占 flex 高度），
          flex-end 才能真正把果冻底和输入框底对齐（2026-12-06 用户反馈「这一排要底对齐」）；
          反馈也显示在 caption 位置——果冻先退场消失，再在原地出文字（用户裁决的交互） */
-      .workshop-row figure.hose-open { position: relative; margin: 0; }
+      /* hose-input 画布下部有留白（视觉框不贴画布底），flex-end 齐的是画布底——
+         果冻用正 margin-bottom 上移补差，视觉框底才真正对齐（2026-12-06 截图目测迭代） */
+      .workshop-row figure.hose-open { position: relative; margin: 0 0 90px; }
       .workshop-row figure.hose-open figcaption {
         position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
         white-space: nowrap; padding-top: 10px;
@@ -118,7 +125,6 @@ const ogImage = image ? new URL(image, site).href : null;
       }
       .workshop-row figure.hose-open hose-button.jelly-out { transform: scale(.1) translateY(26px); opacity: 0; }
       .workshop-row figure.hose-open hose-button.jelly-hide { visibility: hidden; }
-      .workshop-row .cf-turnstile { margin-top: 10px; }
     </style>
   </head>
   <body>

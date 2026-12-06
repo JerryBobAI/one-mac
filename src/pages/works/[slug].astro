@@ -93,121 +93,32 @@ const jsonld = [
     });
   </script>
 
-  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer crossorigin="anonymous"></script>
   <script is:inline>
-    // 留言墙：GET 渲染走 textContent（防注入的最后一道闸），POST 带 Turnstile token。
-    // is:inline 原样输出 + 全 ES2017 语法（禁 ?. / ??）：不依赖 Astro 打包转译，
-    // 打包后的 module script 在个别浏览器/扩展环境整体不执行时连兜底都会死（2026-12-06 用户三轮「回车没反应」实证嫌疑）
-    console.log('[notes] script v4 loaded');
-    // classic inline 同步执行时 DOM 元素还没解析出来（module 版有 defer 语义没这问题）——
-    // 必须 defer 到 DOMContentLoaded，否则 getElementById 全 null、监听静默不绑
+    // 留言墙只读渲染（留活儿入口在首页）：GET 渲染走 textContent——防注入的最后一道闸。
+    // is:inline 原样输出 + ES2017 语法，不依赖 Astro 打包转译
     document.addEventListener('DOMContentLoaded', function () {
-    var wall = document.getElementById('note-wall');
-    var input = document.getElementById('note-input');
-    var send = document.getElementById('note-send');
-    // 反馈走果冻动效（2026-12-06 用户裁决的交互）：果冻退场消失 → figcaption 位置
-    // 显示反馈文字 → 之后果冻和「递给工友，他记性很好」回来。toast 弹窗退役。
-    var caption = send && send.parentElement ? send.parentElement.querySelector('figcaption') : null;
-    var CAPTION = '递给工友，他记性很好';
-    var jellySay = function (msg, revertMs) {
-      if (!send || !caption) return;
-      send.classList.add('jelly-out');
-      setTimeout(function () {
-        send.classList.add('jelly-hide');
-        caption.textContent = msg;
-        caption.classList.add('jelly-say');
-        if (revertMs > 0) setTimeout(jellyBack, revertMs);
-      }, 430);
-    };
-    var jellyBack = function () {
-      caption.textContent = CAPTION;
-      caption.classList.remove('jelly-say');
-      send.classList.remove('jelly-hide');
-      requestAnimationFrame(function () { send.classList.remove('jelly-out'); });
-    };
-    var say = function (msg, tag) {
-      jellySay(msg, 3000);
-    };
-    var fmt = function (at) {
-      var d = new Date(at);
-      var p = function (x) { return String(x).padStart(2, '0'); };
-      return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-    };
-    var addNote = function (t, at) {
-      var li = document.createElement('li');
-      var txt = document.createElement('span');
-      txt.className = 'note-txt';
-      txt.textContent = t; // 唯一渲染路径：textContent 不解析任何标签
-      var meta = document.createElement('time');
-      meta.className = 'note-meta';
-      meta.textContent = fmt(at);
-      li.append(txt, meta);
-      wall.prepend(li);
-    };
-    var loadNotes = function () {
+      var wall = document.getElementById('note-wall');
+      var fmt = function (at) {
+        var d = new Date(at);
+        var p = function (x) { return String(x).padStart(2, '0'); };
+        return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      };
       fetch('/api/notes')
         .then(function (r) { return r.json(); })
-        .then(function (d) { (d.notes || []).forEach(function (n) { addNote(n.t, n.at); }); })
-        .catch(function () {});
-    };
-    loadNotes();
-
-    var sendNote = function () {
-      var text = (input && input.value ? input.value : '').trim();
-      if (!text) {
-        say('先写句话再递', '还没写');
-        return;
-      }
-      var token = window.turnstile && window.turnstile.getResponse ? window.turnstile.getResponse() : undefined;
-      if (!token) {
-        // Turnstile 无感通过通常 1-3s——等它就绪自动续递，不用再按一次
-        say('工友在确认你不是机器人…', '稍等');
-        waitToken(text, 0);
-        return;
-      }
-      postNote(text, token);
-    };
-    var waitToken = function (text, n) {
-      if (n >= 8) {
-        say('人机确认没出来，刷新页面再试试', '卡住了');
-        return;
-      }
-      setTimeout(function () {
-        var token = window.turnstile && window.turnstile.getResponse ? window.turnstile.getResponse() : undefined;
-        if (token) postNote(text, token);
-        else waitToken(text, n + 1);
-      }, 1500);
-    };
-    var postNote = function (text, token) {
-      say('递过去了…', '递');
-      fetch('/api/notes', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: text, cfToken: token }),
-      })
-        .then(function (r) {
-          if (r.status === 201) {
-            addNote(text, Date.now());
-            input.value = '';
-            if (window.turnstile && window.turnstile.reset) window.turnstile.reset(); // 下一条留言要新 token
-            say('活儿留好了，工友收到', '收到');
-            return;
-          }
-          r.json().catch(function () { return {}; }).then(function (d) {
-            var why =
-              d.error === 'rate-limited' ? '今天递太多了，明天再来' :
-              d.error === 'challenge-failed' ? '人机确认没过，再试一次' :
-              d.error === 'bad-text' ? '留言得有内容，最多 140 字' : '没递到，稍后再试';
-            say(why, '没成');
-            if (window.turnstile && window.turnstile.reset) window.turnstile.reset();
+        .then(function (d) {
+          (d.notes || []).forEach(function (n) {
+            var li = document.createElement('li');
+            var txt = document.createElement('span');
+            txt.className = 'note-txt';
+            txt.textContent = n.t; // 唯一渲染路径：textContent 不解析任何标签
+            var meta = document.createElement('time');
+            meta.className = 'note-meta';
+            meta.textContent = fmt(n.at);
+            li.append(txt, meta);
+            wall.append(li);
           });
         })
-        .catch(function () { say('网络打了个盹，再试一次', '没成'); });
-    };
-    if (send) send.addEventListener('click', sendNote);
-    if (input) input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') sendNote();
-    });
+        .catch(function () {});
     });
   </script>
 
@@ -232,26 +143,11 @@ const jsonld = [
     </figure>
   </div>
 
-  {/* 给工友留活儿：便签 + 果冻小人（hose-button 就是「递」的动作本体）。留言墙
-      textContent 渲染——存纯文本、吐 JSON、渲染不过 innerHTML，恶意脚本无路径 */}
+  {/* 给工友留活儿：入口在首页（留活儿 + Turnstile 都在那一处），详情页只展示
+      工友记着的活儿。留言墙 textContent 渲染——存纯文本、吐 JSON、渲染不过
+      innerHTML，恶意脚本无路径 */}
   <div class="notes-sec">
     <h2>给工友留活儿</h2>
-    <div class="notes-stage">
-      <div class="note-pad">
-        <input
-          id="note-input"
-          type="text"
-          maxlength="140"
-          placeholder="给工友留句话，他记性很好（140 字）"
-          aria-label="留言内容"
-        />
-        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGiwCiFSXMd0-f-6"></div>
-      </div>
-      <figure class="note-send">
-        <hose-button id="note-send"></hose-button>
-        <figcaption>递给工友，他记性很好</figcaption>
-      </figure>
-    </div>
     <ul id="note-wall" class="note-wall" aria-live="polite"></ul>
   </div>
 
@@ -287,41 +183,9 @@ const jsonld = [
   .showcase { margin: 16px 0 18px; }
   .showcase img { width: 100%; height: 382px; object-fit: cover; display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--line); }
   .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
-  /* 给工友留活儿：便签 + 果冻小人。便签纸底对齐站点纸感，果冻就是「递」的动作本体 */
+  /* 给工友留活儿：只读留言墙（留活儿入口在首页） */
   .notes-sec { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
   .notes-sec h2 { font-size: 1.3rem; margin: 0 0 14px; }
-  .notes-stage { display: flex; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
-  .note-pad { flex: 1 1 300px; }
-  .note-pad input {
-    width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 15px;
-    color: var(--ink, #292524); background: #fffdf5; /* 便签米黄纸底 */
-    border: 2px solid #3f3a34; border-radius: 10px; outline: none;
-    transition: border-color .18s ease, transform .18s ease;
-  }
-  .note-pad input:focus { border-color: #b45309; transform: rotate(-0.4deg); }
-  /* hose-toast 缺席时的原生兜底反馈：placeholder 换成提示语 + 抖两下（动画结束自动复位） */
-  .note-pad input.note-shake { animation: note-shake .5s ease 2; border-color: #b45309; }
-  @keyframes note-shake {
-    0%, 100% { translate: 0 0; }
-    25% { translate: -5px 0; }
-    75% { translate: 5px 0; }
-  }
-  .note-pad .cf-turnstile { margin-top: 10px; }
-  .note-send { margin: 0; display: flex; flex-direction: column; align-items: center; position: relative; }
-  .note-send hose-button {
-    width: 180px; transform-origin: 50% 88%;
-    transition: transform .42s cubic-bezier(.5,-0.3,.7,1), opacity .42s ease;
-  }
-  /* figcaption 绝对定位悬到果冻下方：不占 flex 高度，flex-end 才能底对齐；
-     反馈文字也显示在这个位置（用户裁决：果冻完全消失后原位出文字） */
-  .note-send figcaption {
-    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-    white-space: nowrap; padding-top: 10px;
-    font-size: 13px; font-weight: 600; color: var(--accent);
-  }
-  .note-send figcaption.jelly-say { color: #b45309; }
-  .note-send hose-button.jelly-out { transform: scale(.1) translateY(26px); opacity: 0; }
-  .note-send hose-button.jelly-hide { visibility: hidden; }
   /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
   .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
   .note-wall li { display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); }
