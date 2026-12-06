@@ -53,6 +53,10 @@ const jsonld = [
     </div>
   </div>
 
+  <figure class="showcase">
+    <img src={w.cover} alt={`${w.name} 截图`} width="1200" height="750" />
+  </figure>
+
   <div class="checkdesk">
     <figure>
       <hose-progress value="100" label="造物完成度" demo></hose-progress>
@@ -114,6 +118,8 @@ const jsonld = [
   .actions .hose-open figcaption { font-size: 14px; padding-bottom: 24px; }
   .copy-wrap { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 24px; }
   .copy-wrap hose-toast { position: static; width: 170px; }
+  .showcase { margin: 28px 0 0; }
+  .showcase img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--line); }
   .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
   .related { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
   .related-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
