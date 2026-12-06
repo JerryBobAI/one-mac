@@ -106,9 +106,14 @@ const ogImage = image ? new URL(image, site).href : null;
          下方预留 80px 给它显示 */
       .workshop-row .req-pad { position: relative; flex: 1 1 460px; max-width: 640px; }
       /* hose-input 横向自适应版（public/hose/input.js 已改 fit：宽度跟 host 拉伸、
-         高度锁定 210px 不整体放大）——拉满 req-pad 宽 */
-      .workshop-row hose-input { width: 100%; }
+         高度锁定 210px 不整体放大）——拉满 req-pad 宽；画布左移 14px 抵消 field
+         内缩（field 视觉左缘贴容器/标题左缘，2026-12-06 用户「跟左对齐」） */
+      .workshop-row hose-input { width: calc(100% + 14px); margin-left: -14px; }
       .workshop-row .cf-turnstile { position: absolute; top: 100%; left: 0; margin-top: 8px; }
+      /* 留言分区：与输入区分隔（虚线跟 qa/related 同语言），空态用 :empty::after */
+      .note-sec { margin-top: 6px; padding-top: 18px; border-top: 1px dashed var(--line); }
+      .note-sec h3 { font-size: 1rem; color: var(--accent); margin: 0 0 4px; }
+      .note-wall:empty::after { content: '还没有活儿，第一单等你来留。'; font-size: 13px; color: var(--mute); }
       /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
       .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
       .note-wall li { display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); }

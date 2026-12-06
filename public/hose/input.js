@@ -6,7 +6,7 @@
 (() => {
 function component(fx) {
 const { TAU, FPS, INK, FACE, clamp, lerp, hash, ring, beat, esc, art, place, arm, widthOf } = fx;
-const PH = 98, PW = PH * 236 / 520, TX = 31, NIB_Y = 150, MAXX = 222;
+const PH = 98, PW = PH * 236 / 520, TX = 31, NIB_Y = 123, MAXX = 222;
 const TYPES = ['text', 'email', 'search', 'url', 'tel', 'password'];
 
 class HoseInput extends fx.Base {
@@ -20,10 +20,12 @@ class HoseInput extends fx.Base {
     .field:disabled{opacity:.6;cursor:not-allowed}
     /* 横向自适应模式（onemac 首页工单）：宽度跟 host 拉伸、高度锁定，不做整体等比缩放——
        覆盖 Base 拼的 :host aspect-ratio 与 .box 固定宽（constructor.css 拼在后面，同名胜出）。
+       field 加高到 105px 与果冻视觉主体等高（top 57 = 210-48-105，底沿用原 162，
+       果冻补差 48px 不变）；笔尖 NIB_Y 同步 123（= field 中心 +13 贴文字基线）。
        fit() 同步 override：canvas 按 clientWidth 给像素，笔尖活动范围 maxX() 动态放宽 */
     :host{width:100%;min-width:260px;height:210px;aspect-ratio:auto}
     .box{width:100%;height:210px}
-    .field{left:14px;right:14px;width:auto}`;
+    .field{left:14px;right:14px;width:auto;top:57px;height:105px}`;
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
   get value() { return this.ready ? this.i.value : this.getAttribute('value') || ''; }
