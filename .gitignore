@@ -6,3 +6,8 @@ dist/
 # three.js vendor build 被 ~/.gitignore_global 的 build/ 规则误伤（2026-12-06 otherworld-ride 线上 404 卡 88% 实锤）——否定救回
 !public/otherworld-ride/vendor/three/build/
 !public/otherworld-ride/vendor/three/build/**
+
+# wrangler 本地状态（登录态/缓存）
+.wrangler/
+# 吟诗朗读音频本地副本（308MB，线上走 R2 代理，仅 serve-all 本地预览用）
+public/yinshi/audio/
