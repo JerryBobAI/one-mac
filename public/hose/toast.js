@@ -25,9 +25,9 @@ class HoseToast extends fx.Base {
     // the message is read out in full; what is written on the slice is `brief` if you give one, for when the message is long
     this.show = (message = 'Saved!', brief) => {
       text = String(message); short = String(brief ?? message); face = -1; told = false;
-      at = fx.now; up = true; msg.textContent = ''; btn.classList.add('up'); say('等等，他正在热身。');
+      at = fx.now; up = true; msg.textContent = ''; btn.classList.add('up'); this.setAttribute('up',''); say('等等，他正在热身。');
     };
-    this.hide = () => { if (!up) return; up = false; downAt = fx.now; msg.textContent = ''; btn.classList.remove('up'); say('走了。你再喊他就回来。'); };
+    this.hide = () => { if (!up) return; up = false; downAt = fx.now; msg.textContent = ''; btn.classList.remove('up'); this.removeAttribute('up'); say('走了。你再喊他就回来。'); };
     btn.addEventListener('click', () => this.hide());
     say('这儿的通告都归他管。');
 

@@ -55,10 +55,12 @@ const ogImage = image ? new URL(image, site).href : null;
       html.dark body { background: var(--paper); }
       html.dark .card:hover { box-shadow: 0 12px 28px rgba(0,0,0,.4); border-color: #57534e; }
       /* 深色描边小人在暗底上融色——暗黑下组件垫浅色纸底（橡皮管=纸上卡通） */
-      html.dark hose-button, html.dark hose-toast, html.dark hose-toggle,
+      html.dark hose-button, html.dark hose-toggle,
       html.dark hose-progress, html.dark hose-rating, html.dark hose-input {
         background: #f4eee1; border-radius: 16px;
       }
+      /* toast 是来去型：只在他出场（up）时垫纸底，idle 不留空卡 */
+      html.dark hose-toast[up] { background: #f4eee1; border-radius: 16px; }
       .card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--line); }
       .card-body { padding: 16px 20px 18px; }
       .card h2 { margin: 0 0 6px; font-size: 1.2rem; }
