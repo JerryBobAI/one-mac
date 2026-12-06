@@ -11,7 +11,7 @@ export const works = [
     stack: ['Canvas', 'WebAudio', '单文件 HTML'],
     entry: '/games/word-beat/',
     repo: null,
-    cover: '/covers/word-beat.jpg',
+    cover: '/covers/word-beat-2.jpg',
     preQuestion: '6-8 岁孩子的每周 spelling list 全靠抄写默写，市面产品全是「测验+奖励」结构——音节意识是阅读研究公认的第一预测因子，却没有一个动作游戏形态的练习载体。',
     citeQuestion: '音节即谱面的机制唯一：判定窗口、连击与朗读时轴都写在单文件里，谱面数据按 chart JSON schema 组织，可复现可扩展。',
     hookQuestion: 'v2 词表生成器：家长贴入每周词表，自动切音节、配读音、生成本周谱面——内容无限且每周新关卡。',
