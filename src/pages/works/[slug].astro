@@ -99,7 +99,9 @@ const jsonld = [
     const wall = document.getElementById('note-wall');
     const input = document.getElementById('note-input');
     const send = document.getElementById('note-send');
-    const noteToast = document.getElementById('copy-toast');
+    // 反馈就近原则：留言用自己的 toast 弹在果冻小人上方——复用首屏 copy-toast 会弹在
+    // 两屏之外（2026-12-06 用户实测「回车没反应」的真因：提示弹了但在视口外）
+    const noteToast = document.getElementById('note-toast');
     const fmt = (at) => {
       const d = new Date(at);
       const p = (x) => String(x).padStart(2, '0');
@@ -131,9 +133,25 @@ const jsonld = [
       }
       const token = window.turnstile?.getResponse?.();
       if (!token) {
-        noteToast?.show('工友在确认你不是机器人，稍等一下', '稍等');
+        // Turnstile 无感通过通常 1-3s——等它就绪自动续递，不用再按一次
+        noteToast?.show('工友在确认你不是机器人…', '稍等');
+        waitToken(text, 0);
         return;
       }
+      postNote(text, token);
+    };
+    const waitToken = (text, n) => {
+      if (n >= 8) {
+        noteToast?.show('人机确认没出来，刷新页面再试试', '卡住了');
+        return;
+      }
+      setTimeout(() => {
+        const token = window.turnstile?.getResponse?.();
+        if (token) postNote(text, token);
+        else waitToken(text, n + 1);
+      }, 1500);
+    };
+    const postNote = (text, token) => {
       noteToast?.show('递过去了…', '递');
       fetch('/api/notes', {
         method: 'POST',
@@ -201,6 +219,7 @@ const jsonld = [
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAGiwCiFSXMd0-f-6"></div>
       </div>
       <figure class="note-send">
+        <hose-toast id="note-toast"></hose-toast>
         <hose-button id="note-send"></hose-button>
         <figcaption>递给工友，他记性很好</figcaption>
       </figure>
@@ -253,9 +272,12 @@ const jsonld = [
   }
   .note-pad input:focus { border-color: #b45309; transform: rotate(-0.4deg); }
   .note-pad .cf-turnstile { margin-top: 10px; }
-  .note-send { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .note-send { margin: 0; display: flex; flex-direction: column; align-items: center; position: relative; }
   .note-send hose-button { width: 180px; }
   .note-send figcaption { font-size: 13px; font-weight: 600; color: var(--accent); padding-top: 10px; }
+  /* 回车/点击的反馈弹果冻上方：absolute 不占布局；max-width:none 必须显式给
+     （hose shadow :host{max-width:100%}，包含块是 figure 时窄容器会压成迷你尺寸，坑册同款） */
+  .note-send hose-toast { position: absolute; bottom: 110px; left: 50%; transform: translateX(-50%); width: 190px; max-width: none; }
   /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
   .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
   .note-wall li { display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); }
