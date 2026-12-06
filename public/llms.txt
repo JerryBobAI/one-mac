@@ -1,0 +1,32 @@
+# One Mac · 造物间
+
+> 一台 Mac 能造出的一切：游戏、3D 世界、交互实验与实用小工具。每个作品都有可打开、可直接玩的档案页，档案含「为什么造它 / 凭什么值得引用 / 往哪长」三问。作者 Jerry，独立开发者，AI 辅助创作的原创作品，禁止商用转载。
+
+## 教育类
+
+- [单词节拍 Word Beat](https://onemac.fun/works/word-beat/): 给 6-8 岁孩子的单词音游——音节就是节拍，把每周拼写词表打成一局下落式谱面，banana 不是七个字母，是三拍。
+- [穿珠手链 Bead String](https://onemac.fun/works/bead-string/): 单词拼写的实体手感实验——同色归类穿珠、字母珠按词穿链，穿好的单词手链挂进小木屋展示柜。
+- [吟诗](https://onemac.fun/works/yinshi/): 72 首小学必背古诗练习页——宣纸质感、田字格、遮字背诵、默写打卡，每个字带拼音，记录留本地。
+
+## 游戏类
+
+- [OTHERWORLD RIDE](https://onemac.fun/works/otherworld-ride/): 40+ 浮空异世界的无尽摩托骑行——金币连击、宠物组合技、每日挑战，掉下去弹回来，永远骑不到头。
+- [Die Daily](https://onemac.fun/works/die-daily/): 30 关手工调校的物理闯关——死亡写明死因，死亡不是惩罚是节奏，每关短到可以立刻重来。
+
+## 3D 世界
+
+- [照片纸飞机](https://onemac.fun/works/paper-plane/): 把一张照片折成纸飞机——五道折痕来回 scrub，蓄力放飞，拖拽环着看它飞。
+
+## 图鉴类
+
+- [三角钢琴解剖](https://onemac.fun/works/piano/): 一张会响的解剖图——88 键能弹、3 套踏板生效、200+ 零件可点标注。
+- [Colorfigures](https://onemac.fun/works/colorfigures/): 乐器与小物件的全彩图鉴页，一页一物，中英双语成对。
+
+## 课程
+
+- [Courses 学习中心](https://onemac.fun/works/courses/): 六门斯坦福课程的交互学习中心——蒸馏笔记、时间戳 seek 视频、论文库、自测与间隔复习。
+
+## 关于作者
+
+- [Jerry 的造物间](https://jerrybob.com/): 作者主页——文章、点子、实战项目与在线产品。
+- [GitHub @JerryBobAI](https://github.com/JerryBobAI): 开源仓库。

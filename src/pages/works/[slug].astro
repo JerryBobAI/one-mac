@@ -21,7 +21,10 @@ const jsonld = [
     operatingSystem: 'Web',
     inLanguage: 'zh-CN',
     screenshot: `https://onemac.fun${w.cover}`,
-    author: { '@type': 'Person', name: 'Jerry', url: 'https://jerrybobai.github.io' },
+    author: {
+      '@type': 'Person', name: 'Jerry', url: 'https://jerrybob.com',
+      sameAs: ['https://github.com/JerryBobAI', 'https://x.com/JerryBobAI', 'https://jerrybobai.github.io'],
+    },
     keywords: w.stack.join(', '),
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
