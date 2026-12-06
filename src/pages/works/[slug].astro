@@ -118,6 +118,19 @@ const jsonld = [
       li.append(txt, meta);
       wall.prepend(li);
     };
+    // 反馈绝不静默：hose-toast 没就绪（脚本被扩展拦/缓存窗口）时退原生 placeholder+抖动，
+    // 否则 toast.show 不存在 → optional chaining 静默跳过 → 用户感知「按了没反应」
+    const say = (msg, tag) => {
+      if (noteToast?.show) {
+        noteToast.show(msg, tag);
+        return;
+      }
+      if (input) {
+        input.placeholder = msg;
+        input.classList.add('note-shake');
+        setTimeout(() => input.classList.remove('note-shake'), 1500);
+      }
+    };
     const loadNotes = () =>
       fetch('/api/notes')
         .then((r) => r.json())
@@ -128,13 +141,13 @@ const jsonld = [
     const sendNote = () => {
       const text = (input?.value ?? '').trim();
       if (!text) {
-        noteToast?.show('先写句话再递', '还没写');
+        say('先写句话再递', '还没写');
         return;
       }
       const token = window.turnstile?.getResponse?.();
       if (!token) {
         // Turnstile 无感通过通常 1-3s——等它就绪自动续递，不用再按一次
-        noteToast?.show('工友在确认你不是机器人…', '稍等');
+        say('工友在确认你不是机器人…', '稍等');
         waitToken(text, 0);
         return;
       }
@@ -142,7 +155,7 @@ const jsonld = [
     };
     const waitToken = (text, n) => {
       if (n >= 8) {
-        noteToast?.show('人机确认没出来，刷新页面再试试', '卡住了');
+        say('人机确认没出来，刷新页面再试试', '卡住了');
         return;
       }
       setTimeout(() => {
@@ -152,7 +165,7 @@ const jsonld = [
       }, 1500);
     };
     const postNote = (text, token) => {
-      noteToast?.show('递过去了…', '递');
+      say('递过去了…', '递');
       fetch('/api/notes', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -163,18 +176,18 @@ const jsonld = [
             addNote(text, Date.now());
             input.value = '';
             window.turnstile?.reset?.(); // 下一条留言要新 token
-            noteToast?.show('活儿留好了，工友收到', '收到');
+            say('活儿留好了，工友收到', '收到');
           } else {
             const d = await r.json().catch(() => ({}));
             const why =
               d.error === 'rate-limited' ? '今天递太多了，明天再来' :
               d.error === 'challenge-failed' ? '人机确认没过，再试一次' :
               d.error === 'bad-text' ? '留言得有内容，最多 140 字' : '没递到，稍后再试';
-            noteToast?.show(why, '没成');
+            say(why, '没成');
             window.turnstile?.reset?.();
           }
         })
-        .catch(() => noteToast?.show('网络打了个盹，再试一次', '没成'));
+        .catch(() => say('网络打了个盹，再试一次', '没成'));
     };
     send?.addEventListener('click', sendNote);
     input?.addEventListener('keydown', (e) => {
@@ -271,6 +284,13 @@ const jsonld = [
     transition: border-color .18s ease, transform .18s ease;
   }
   .note-pad input:focus { border-color: #b45309; transform: rotate(-0.4deg); }
+  /* hose-toast 缺席时的原生兜底反馈：placeholder 换成提示语 + 抖两下（动画结束自动复位） */
+  .note-pad input.note-shake { animation: note-shake .5s ease 2; border-color: #b45309; }
+  @keyframes note-shake {
+    0%, 100% { translate: 0 0; }
+    25% { translate: -5px 0; }
+    75% { translate: 5px 0; }
+  }
   .note-pad .cf-turnstile { margin-top: 10px; }
   .note-send { margin: 0; display: flex; flex-direction: column; align-items: center; position: relative; }
   .note-send hose-button { width: 180px; }
