@@ -77,12 +77,12 @@ const ogImage = image ? new URL(image, site).href : null;
       hose-button { width: 150px; display: inline-block; cursor: pointer; }
       hose-toast { position: fixed; right: 28px; bottom: 28px; width: 260px; z-index: 50; }
       .hose-open { margin: 0; display: inline-flex; align-items: flex-end; gap: 14px; }
-      .hose-open figcaption { font-size: 13px; color: var(--mute); padding-bottom: 18px; }
+      .hose-open figcaption { font-size: 13px; color: var(--mute); }
       .linklike { border: none; background: none; padding: 0; margin-top: 10px; font: inherit; font-size: .85rem; color: var(--mute); text-decoration: underline; cursor: pointer; }
       footer { margin-top: 4rem; color: var(--mute); font-size: 13px; }
       .fwrap { padding-top: 0; }
       .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
-      .hero-hose { flex-shrink: 0; }
+      .hero-hose { flex-shrink: 0; margin-bottom: 2.2rem; }  /* 抵消 .tagline 的 margin-bottom：figcaption 文字与左侧 tagline 底线齐平 */
       .hero-hose hose-button { width: 190px; }
       @media (max-width: 759px) { .hero { flex-direction: column-reverse; align-items: flex-start; gap: 20px; } }
       .offduty { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1.5rem; }

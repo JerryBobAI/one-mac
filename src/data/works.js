@@ -4,6 +4,7 @@
 export const works = [
   {
     slug: 'word-beat',
+    added: '2026-12-06', category: '游戏',
     name: '单词节拍 Word Beat',
     tagline: '音节就是节拍——把每周拼写词表打成一局音游',
     description:
@@ -18,6 +19,7 @@ export const works = [
   },
   {
     slug: 'pov-ride',
+    added: '2026-11-24', category: '3D 世界',
     name: 'POV Ride',
     tagline: '第一人称骑行穿越程序生成的异世界，永远骑不到头',
     description:
@@ -32,6 +34,7 @@ export const works = [
   },
   {
     slug: 'die-daily',
+    added: '2026-11-14', category: '游戏',
     name: 'Die Daily',
     tagline: '每天死一次的像素小游戏，死得越多学得越快',
     description:
@@ -46,6 +49,7 @@ export const works = [
   },
   {
     slug: 'flowdock',
+    added: '2026-11-10', category: '工具',
     name: 'FlowDock',
     tagline: '把仓库货架搬进 3D 的可视化看板',
     description:
@@ -60,6 +64,7 @@ export const works = [
   },
   {
     slug: 'colorfigures',
+    added: '2026-10-28', category: '图鉴',
     name: 'Colorfigures',
     tagline: '乐器与小物件的全彩图鉴页，中英双语成对',
     description:

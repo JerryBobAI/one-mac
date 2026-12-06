@@ -26,13 +26,13 @@ const jsonld = {
         <p class="tagline">目前 {works.length} 件，全部由一台 MacBook 制作。点开任何一件看它的档案。</p>
       </div>
       <figure class="hose-open hero-hose">
-        <hose-button></hose-button>
-        <figcaption>都在这儿了。他挨个擦过。</figcaption>
+        <hose-button id="sort-btn"></hose-button>
+        <figcaption id="sort-label">都在这儿了。他挨个擦过。</figcaption>
       </figure>
     </div>
-    <div class="grid">
+    <div class="grid" id="work-grid">
       {works.map((w) => (
-        <a class="card" href={`/works/${w.slug}/`}>
+        <a class="card" href={`/works/${w.slug}/`} data-added={w.added} data-name={w.name} data-cat={w.category}>
           <img src={w.cover} alt={w.name} width="1200" height="750" loading="lazy" />
           <div class="card-body">
             <h2>{w.name}</h2>
@@ -44,3 +44,32 @@ const jsonld = {
     </div>
   </div>
 </Base>
+<script>
+  // 果冻即排序：点击循环 策展序 → 发布时间 → 名称 → 类别；SSG 初始 DOM 恒为策展序（爬虫所见稳定）
+  const grid = document.getElementById('work-grid');
+  const label = document.getElementById('sort-label');
+  const cards = [...grid.children];
+  const curated = new Map(cards.map((c, i) => [c, i]));
+  const modes = ['curated', 'date', 'name', 'cat'];
+  const texts = {
+    curated: '都在这儿了。他挨个擦过。',
+    date: '按发布时间——新活儿在前。',
+    name: '按名称——一笔一画有先后。',
+    cat: '按类别——同类挨着站。',
+  };
+  let mi = 0;
+  document.getElementById('sort-btn')?.addEventListener('click', () => {
+    mi = (mi + 1) % modes.length;
+    const m = modes[mi];
+    const order = [...cards];
+    if (m === 'date') order.sort((a, b) => b.dataset.added.localeCompare(a.dataset.added));
+    else if (m === 'name') order.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, 'zh-Hans-CN'));
+    else if (m === 'cat') {
+      const first = new Map();                       // 组间顺序 = 各类别首次出现的策展序（稳定）
+      cards.forEach((c) => { if (!first.has(c.dataset.cat)) first.set(c.dataset.cat, curated.get(c)); });
+      order.sort((a, b) => first.get(a.dataset.cat) - first.get(b.dataset.cat));
+    }
+    order.forEach((c) => grid.appendChild(c));
+    label.textContent = texts[m];
+  });
+</script>
