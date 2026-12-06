@@ -27,6 +27,7 @@ const ogImage = image ? new URL(image, site).href : null;
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:alt" content={title} />}
     {ogImage && <meta name="twitter:image" content={ogImage} />}
     <meta name="generator" content={Astro.generator} />
     {jsonlds.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
