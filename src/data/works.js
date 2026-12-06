@@ -4,23 +4,6 @@
 
 export const works = [
   {
-    slug: 'bead-string',
-    sortKey: 'bead',
-    added: '2026-12-06', category: '游戏',
-    name: 'bead-string 穿珠手链',
-    tagline: '同色归类 × 实体手感——把一把散珠穿成一串治愈手链',
-    description:
-      '浏览器单人 3D 穿珠解谜：散落的珠子按同色归类排序，穿针引线还原实体手链的手感。three.js 渲染下的珠光与绳结细节，让整理本身成为治愈过程。',
-    stack: ['three.js', 'React', 'TypeScript'],
-    entry: '/games/bead-string/',
-    repo: null,
-    cover: '/covers/bead-string.jpg',
-    preQuestion: '同类消除玩法市面上全是 2D 卡面，实体穿珠的载体手感（珠孔对位、线的张力）还没有被做成游戏。',
-    citeQuestion: '归类排序规则与穿珠判定同仓可复现，three.js 场景结构清晰，珠子数据与判定逻辑解耦。',
-    hookQuestion: '自定义珠子配色与结局分享图生成——每条穿好的手链都能晒出来。',
-  },
-
-  {
     slug: 'word-beat',
     sortKey: 'dan',
     featured: true,
@@ -36,6 +19,23 @@ export const works = [
     preQuestion: '6-8 岁孩子的每周 spelling list 全靠抄写默写，市面产品全是「测验+奖励」结构——音节意识是阅读研究公认的第一预测因子，却没有一个动作游戏形态的练习载体。',
     citeQuestion: '音节即谱面的机制唯一：判定窗口、连击与朗读时轴都写在单文件里，谱面数据按 chart JSON schema 组织，可复现可扩展。',
     hookQuestion: 'v2 词表生成器：家长贴入每周词表，自动切音节、配读音、生成本周谱面——内容无限且每周新关卡。',
+  },
+  {
+    slug: 'bead-string',
+    sortKey: 'zhu',
+    featured: true,
+    added: '2026-12-06', category: '游戏',
+    name: '穿珠手链 Bead String',
+    tagline: '同色归类穿珠成链——穿好的单词手链挂上小木屋展示柜',
+    description:
+      '给单词拼写做的实体手感实验：同色装饰珠归类分辨、字母珠按词穿链，穿好的单词手链挂进展示柜，中文展签 Q 弹浮现——COZY = 舒适。小木屋工作桌场景，30 词词库，进度本地留存。',
+    stack: ['React 18', 'three.js', 'Vite'],
+    entry: '/games/bead-string/',
+    repo: null,
+    cover: '/covers/bead-string.jpg',
+    preQuestion: '拼写练习全是「看-抄-测」的平面循环，缺一个把单词变成实体物件的手感载体——受 Knit Away 案例启发，验证「同色归类排序 × 实体载体手感」假设。',
+    citeQuestion: '三层分离架构（引擎/UI/存档）、localStorage 只存数据不存渲染，柜视觉由存档全量重建，30 词词库结构化，可复现可扩展。',
+    hookQuestion: '词库外挂（家长自定义每周词表）+ 手链分享卡（把穿好的链子生成图片带走）。',
   },
   {
     slug: 'otherworld-ride',
@@ -134,22 +134,6 @@ export const works = [
     preQuestion: '名校公开课看完就忘：笔记散落在文档里、视频停在进度条上，缺一个把「看过的」变成「学到的」的结构。',
     citeQuestion: '每门课固定结构（笔记/视频/论文/自测），蒸馏笔记逐讲可核对，seek 视频时间戳精确到讲点。',
     hookQuestion: '间隔复习算法接入每日推送，让课程自己长出复习节奏。',
-  },
-  {
-    slug: 'flowdock',
-    sortKey: 'flow',
-    added: '2026-11-10', category: '工具',
-    name: 'FlowDock',
-    tagline: '把仓库货架搬进 3D 的可视化看板',
-    description:
-      '面向仓库管理的三维看板：货架、通道与货物状态实时可视，等轴视角下让库存一目了然，支持 WEBGL 集群渲染与货位定位。',
-    stack: ['three.js', 'WebGL', 'GTAO 后处理'],
-    entry: null,
-    repo: null,
-    cover: '/covers/flowdock.jpg',
-    preQuestion: '仓库管理工具几乎全是表单界面，3D 可视化方向中文内容稀缺。',
-    citeQuestion: '货位坐标、状态机与渲染管线均有可复现的技术文档。',
-    hookQuestion: '对接真实 WMS 数据后即是独立产品的免费档。',
   },
   {
     slug: 'colorfigures',
