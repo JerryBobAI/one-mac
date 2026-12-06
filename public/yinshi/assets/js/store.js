@@ -14,7 +14,8 @@ export function get(key, fallback = null) {
 
 export function set(key, value) {
   mem.set(key, value);
-  try { localStorage.setItem(P + key, JSON.stringify(value)); } catch { /* 满了或被禁用 */ }
+  try { localStorage.setItem(P + key, JSON.stringify(value)); }
+  catch { /* 满了或被禁用：内存里有，但刷新就丢——让界面知道 */ document.dispatchEvent(new CustomEvent("yinshi:store-fail", { detail: key })); }
 }
 
 export function del(key) {

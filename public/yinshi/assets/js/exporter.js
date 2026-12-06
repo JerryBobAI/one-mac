@@ -43,7 +43,7 @@ function stageClone(card) {
   const clone = card.cloneNode(true);
   clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
   clone.removeAttribute("id");
-  clone.querySelectorAll(".card-gear, .card-note").forEach((el) => el.remove());
+  clone.querySelectorAll(".card-gear, .card-note, .card-tip").forEach((el) => el.remove());
   const poem = clone.querySelector(".poem");
   poem.classList.remove("ink-in");
   Object.assign(clone.style, {
@@ -200,9 +200,9 @@ async function paint(card, bg, extras = []) {
   });
 
   // 朝代作者、标签
-  poem.querySelectorAll(".poem-meta, .tag-src, .tag-fh, .tag-today").forEach((el) => {
+  poem.querySelectorAll(".poem-meta, .tag-src, .tag-fh, .tag-today, .tag-tb").forEach((el) => {
     const s = getComputedStyle(el);
-    if (el.classList.contains("tag-today")) {
+    if (el.classList.contains("tag-today") || el.classList.contains("tag-tb")) {
       const r = el.getBoundingClientRect();
       ctx.save(); ctx.strokeStyle = s.color; ctx.lineWidth = 1.5;
       ctx.strokeRect(X(r) + .75, Y(r) + .75, r.width - 1.5, r.height - 1.5); ctx.restore();

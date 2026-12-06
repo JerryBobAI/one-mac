@@ -9,7 +9,7 @@ export function splitClauses(cells) {
   const out = [];
   let cur = [];
   cells.forEach((c, i) => {
-    if (c.ch === " " || c.ch === "\u3000") { if (cur.length) { out.push(cur); cur = []; } return; }
+    if (c.ch === " " || c.ch === "　") { if (cur.length) { out.push(cur); cur = []; } return; }
     if (OPEN_PUNCT.test(c.ch) && cur.length && cur.some((x) => x.han)) { out.push(cur); cur = []; }
     cur.push(c);
     const next = cells[i + 1];
@@ -22,11 +22,11 @@ export function splitClauses(cells) {
 let seq = 0;
 function cellHTML(c) {
   const i = seq++;
-  if (!c.han) return `<span class="pc" aria-hidden="${/\s/.test(c.ch)}"><span class="h">${esc(c.ch)}</span></span>`;
+  if (!c.han) return `<span class="pc" aria-hidden="${/\s/.test(c.ch)}" style="--i:${i}"><span class="h">${esc(c.ch)}</span></span>`;
   // ci：有注释的词（虚线下划线）；pz：平仄标注（平 / 仄 / 入）；blank：默写挖空（ok / bad：答对 / 答错）
   const cls = ["c", c.fix && !c.ov ? "fix" : "", c.ov ? "ov" : "", c.hl ? "hl" : "", c.ci ? "ci" : "", c.blank ? "blank" : "", c.blank && c.ans ? (c.ans === c.ch ? "ok" : "bad") : "", c.say ? "say" : ""].filter(Boolean).join(" ");
   const pz = c.pz ? `<i class="pz pz-${c.pz}" aria-hidden="true">${c.pz === "p" ? "—" : "|"}</i>` : "";
-  const shown = c.blank ? (c.ans || "\u3000") : c.ch;
+  const shown = c.blank ? (c.ans || "　") : c.ch;
   return `<ruby class="${cls}" data-k="${c.key}"${c.ci ? ` data-ci="${esc(c.ci)}"` : ""} tabindex="-1" style="--i:${i}"><span class="h">${esc(shown)}</span><rt>${esc(c.py)}</rt>${pz}</ruby>`;
 }
 
@@ -34,16 +34,23 @@ function cellHTML(c) {
  * @param {HTMLElement} root  #poemView
  * @param {object} poem       {title, author, dynasty, ...}
  * @param {{title:Array, lines:Array}} ann  annotate() 结果
- * @param {object} view       {mode, pinyin, veil, veiled:Set, today, tag, hi, animate}
+ * @param {object} view       {mode, pinyin, veil, veiled:Set, today, tag, hi, animate, badge}
  */
 export function renderPoem(root, poem, ann, view) {
   seq = 0;
   const titleHTML = ann.title.map((cells) => cells.map(cellHTML).join("")).join("");
-  // 作者名可点：更多这位诗人的诗
-  const au = poem.author ? `<button class="meta-au" type="button" data-author="${esc(view.authorKey || poem.author)}" title="更多${esc(poem.author)}的诗" aria-haspopup="true">${esc(poem.author)}</button>` : "";
-  const meta = [poem.dynasty ? esc(poem.dynasty) : "", au].filter(Boolean).join('<span class="sep">·</span>');
+  // 头部逐字高亮锚点（data-hi=头部段全局序，与朗读 marks 头部段同口径：标题→朝代→作者，跳过标点空格）
+  const isV = (c) => !/\s/.test(c) && !/[\p{P}\p{S}]/u.test(c);
+  let gk = [...String(poem.title)].filter(isV).length;   // 标题字占 0..n-1，meta 从 n 起连续分配
+  const hiChar = (ch) => (isV(ch) ? `<span class="mc" data-hi="${gk++}">${esc(ch)}</span>` : esc(ch));
+  const dynHTML = [...String(poem.dynasty || "")].map(hiChar).join("");
+  const auHTML = [...String(poem.author || "")].map(hiChar).join("");
+  // 作者名可点：看这位诗人的更多诗
+  const au = poem.author ? `<button class="meta-au" type="button" data-author="${esc(view.authorKey || poem.author)}" title="更多${esc(poem.author)}的诗" aria-haspopup="true">${auHTML}</button>` : "";
+  const meta = [poem.dynasty ? dynHTML : "", au].filter(Boolean).join('<span class="sep">·</span>');
   const tags = [
     view.today ? '<span class="tag-today" title="今日一诗">今日</span>' : "",
+    view.badge ? `<span class="tag-tb" title="教材定位">${esc(view.badge)}</span>` : "",
     view.tag ? `<span class="tag-src">${esc(view.tag)}</span>` : "",
     view.hi ? `<span class="tag-fh">飞花令「${esc(view.hi)}」</span>` : "",
   ].join("");
@@ -64,6 +71,12 @@ export function renderPoem(root, poem, ann, view) {
   </div>`;
   const first = root.querySelector(".poem-body ruby.c");
   if (first) first.tabIndex = 0;
+  // 标题 ruby 补挂头部高亮序号（meta 的 span 组装时已挂；同序连续：标题 0..n-1）
+  let tk = 0;
+  root.querySelectorAll(".poem-title > ruby.c, .poem-title > .pc").forEach((el) => {
+    const t = (el.querySelector(".h") || el).textContent || "";
+    if ([...t].every(isV)) el.setAttribute("data-hi", tk++);
+  });
   fit(root, view.mode);
   if (view.animate) setTimeout(() => root.classList.remove("ink-in"), 2600);
   // 新插入的字不需要过渡；两帧之后再打开（点一句显示 / 遮住时才有淡入淡出）
@@ -114,6 +127,12 @@ export function fit(root, mode) {
     }
   }
   size = Math.max(16, Math.floor(size));
+  if (wrap && mode !== "v") {
+    // 上面判定用的是取整前的字号；floor 后变小，边界情形可能已放得下，按最终字号重判（含标题）
+    const cellW = mode === "g" ? 1.5 : 1.38, tail = mode === "g" ? 0 : .72;
+    wrap = size * Math.max(1, ...clauses.map((c) => units(c, cellW, tail))) > availW
+      || (mode !== "g" && titleCells.length && size * units(titleCells, cellW * .82, tail * .82) > availW);
+  }
   root.classList.toggle("wrapc", wrap);
   root.style.setProperty("--cs", size + "px");
   if (wrap) {
