@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { works } from '../data/works.js';
 
+const featured = works.filter((w) => w.featured);
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -21,7 +22,7 @@ const jsonld = {
           这个站上所有东西都由同一台 MacBook 造出来：游戏、3D 世界、交互实验、实用小工具。
           每一件都有独立档案页——为什么造、怎么用、往哪长，三问写清。不收藏别人的，只展自己的。
         </p>
-        <p class="count"><strong>{works.length} 件在展</strong> · 全部一台 Mac 造 · 持续上新</p>
+        <p class="count"><strong>{works.length} 件造物</strong> · 全部一台 Mac 造 · 持续上新</p>
       </div>
       <figure class="hose-open hero-hose">
         <hose-button id="enter-works"></hose-button>
@@ -29,7 +30,7 @@ const jsonld = {
       </figure>
     </div>
     <div class="grid" id="works">
-      {works.map((w) => (
+      {featured.map((w) => (
         <a class="card" href={`/works/${w.slug}/`}>
           <img src={w.cover} alt={w.name} width="1200" height="750" loading="lazy" />
           <div class="card-body">
@@ -40,6 +41,9 @@ const jsonld = {
         </a>
       ))}
     </div>
+    <p class="count" style="margin-top:22px">
+      <a class="btn" href="/works/">进造物间，看全部 {works.length} 件 →</a>
+    </p>
     <div class="workshop">
       <h2>给工友留活儿</h2>
       <div class="workshop-row">

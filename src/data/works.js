@@ -5,6 +5,7 @@ export const works = [
   {
     slug: 'word-beat',
     sortKey: 'dan',
+    featured: true,
     added: '2026-12-06', category: '游戏',
     name: '单词节拍 Word Beat',
     tagline: '音节就是节拍——把每周拼写词表打成一局音游',
@@ -21,6 +22,7 @@ export const works = [
   {
     slug: 'pov-ride',
     sortKey: 'pov',
+    featured: true,
     added: '2026-11-24', category: '3D 世界',
     name: 'POV Ride',
     tagline: '第一人称骑行穿越程序生成的异世界，永远骑不到头',
@@ -53,6 +55,7 @@ export const works = [
   {
     slug: 'flowdock',
     sortKey: 'flow',
+    featured: true,
     added: '2026-11-10', category: '工具',
     name: 'FlowDock',
     tagline: '把仓库货架搬进 3D 的可视化看板',
