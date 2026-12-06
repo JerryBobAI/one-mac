@@ -13,7 +13,7 @@ export const works = [
     description:
       '给 6-8 岁孩子的单词音游：词的音节结构直接变成下落式谱面，banana 不是七个字母，是三拍。打中音节即朗读，整词完成亮 victory，100 词按难度分级，键盘 D F J K 四车道或触屏点按。',
     stack: ['Canvas', 'WebAudio', '单文件 HTML'],
-    entry: '/games/word-beat/',
+    entry: '/word-beat/',
     repo: null,
     cover: '/covers/word-beat-2.jpg',
     preQuestion: '6-8 岁孩子的每周 spelling list 全靠抄写默写，市面产品全是「测验+奖励」结构——音节意识是阅读研究公认的第一预测因子，却没有一个动作游戏形态的练习载体。',
@@ -30,7 +30,7 @@ export const works = [
     description:
       '给单词拼写做的实体手感实验：同色装饰珠归类分辨、字母珠按词穿链，穿好的单词手链挂进展示柜，中文展签 Q 弹浮现——COZY = 舒适。小木屋工作桌场景，30 词词库，进度本地留存。',
     stack: ['React 18', 'three.js', 'Vite'],
-    entry: '/games/bead-string/',
+    entry: '/bead-string/',
     repo: null,
     cover: '/covers/bead-string.jpg',
     preQuestion: '拼写练习全是「看-抄-测」的平面循环，缺一个把单词变成实体物件的手感载体——受 Knit Away 案例启发，验证「同色归类排序 × 实体载体手感」假设。',
@@ -47,7 +47,7 @@ export const works = [
     description:
       '第一人称 POV 穿行于 40+ 手工调校的浮空异世界：金币串连击、宠物组合技、每日挑战与一命模式。无失败压力——掉下去弹回来，永远骑不到头。',
     stack: ['three.js', 'WebGL', '单文件 HTML'],
-    entry: '/games/otherworld-ride/',
+    entry: '/otherworld-ride/',
     repo: null,
     cover: '/covers/otherworld-ride.jpg',
     preQuestion: '骑行类解压内容在短视频平台长期有稳定流量，但网页端可以随手打开、随时离开的体验几乎没有；市面骑行游戏的失败惩罚恰恰毁掉「路上风景」的解压感。',
@@ -64,7 +64,7 @@ export const works = [
     description:
       '死亡写明死因的物理闯关网页小游戏：30 关手工调校，每关三目标，进度本地留存。每一关都短到可以立刻重来，快到可以当天通关——「每日一关」在路上。',
     stack: ['PixiJS v8', 'TypeScript', '物理引擎'],
-    entry: '/games/die-daily/',
+    entry: '/die-daily/',
     repo: null,
     cover: '/covers/die-daily.jpg',
     preQuestion: '小体量高难度像素游戏有固定受众，搜索「daily die game」类关键词竞争极低；市面平台游戏死亡只扣命不说为什么，学不到东西。',
@@ -80,7 +80,7 @@ export const works = [
     description:
       '一张照片折成一架纸飞机：五道折痕来回 scrub，蓄力放飞，拖拽环着看它飞。五种折法，午后阳光桌面木纹——折的是你的照片。',
     stack: ['three.js', 'WebGL', '交互 scrub'],
-    entry: '/games/paper-plane/',
+    entry: '/paper-plane/',
     repo: null,
     cover: '/covers/paper-plane.jpg',
     preQuestion: '照片类互动产品全是滤镜和模板，缺少「把照片变成过程」的体验；折纸的触感与期待感在网页端几乎是空白。',
@@ -96,7 +96,7 @@ export const works = [
     description:
       '三角钢琴的结构图解页：从琴槌击弦到音板共振一路拆给你看，200+ 零件可点标注，88 键真的能弹，3 套踏板各自生效——自己弹两首试试。',
     stack: ['three.js', 'SVG 标注', 'WebAudio'],
-    entry: '/games/piano/OUT.html',
+    entry: '/piano/OUT.html',
     repo: null,
     cover: '/covers/piano.jpg',
     preQuestion: '钢琴结构讲解全靠静态剖面图和文字，键盘与击弦机的关系很难脑补；彩色结构图解加可交互拆解在中文世界是空白。',
@@ -112,7 +112,7 @@ export const works = [
     description:
       '72 首小学必背古诗的练习页：横竖排与田字格、遮字背诵、默写打卡、飞花令与诗人足迹地图，每个字都带拼音。打开就用，记录留在本地。',
     stack: ['Canvas', 'WebAudio', '本地存储'],
-    entry: '/games/yinshi/',
+    entry: '/yinshi/',
     repo: null,
     cover: '/covers/yinshi.jpg',
     preQuestion: '古诗背诵 App 全是打卡和积分运营，纸张质感与书写体验反而消失了；孩子的默写练习需要的是「一张宣纸」而不是又一个界面。',
