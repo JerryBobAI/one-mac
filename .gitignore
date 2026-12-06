@@ -2,3 +2,7 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+
+# three.js vendor build 被 ~/.gitignore_global 的 build/ 规则误伤（2026-12-06 otherworld-ride 线上 404 卡 88% 实锤）——否定救回
+!public/otherworld-ride/vendor/three/build/
+!public/otherworld-ride/vendor/three/build/**
