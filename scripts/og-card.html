@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden;
+    background: #faf9f6; color: #1c1917;
+    font: 16px/1.5 -apple-system, 'PingFang SC', 'Segoe UI', sans-serif; }
+  .card { width: 1200px; height: 630px; padding: 64px 72px 56px;
+    display: flex; flex-direction: column; }
+  /* 顶行：品牌名 + 域名 */
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .brand { font-size: 15px; letter-spacing: .12em; color: #78716c; text-transform: uppercase; }
+  .domain { font-size: 15px; color: #78716c; }
+  /* 主区：大标题 + 果冻 */
+  .main { display: flex; justify-content: space-between; align-items: flex-end; margin: 28px 0 0; }
+  .works { margin-top: auto; }
+  h1 { font-size: 72px; line-height: 1.15; font-weight: 800; letter-spacing: .01em; }
+  h1 em { font-style: normal; color: #9a3412; }
+  .tagline { margin-top: 16px; font-size: 23px; color: #78716c; }
+  .jelly { flex: none; margin-right: 24px; margin-bottom: 6px; }
+  .jelly hose-button { width: 175px; display: block; }
+  /* 作品拼贴：四张 featured 封面 */
+  .works { display: flex; gap: 20px; }
+  .work { flex: 1; }
+  .work img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
+    border: 1px solid #e7e5e4; border-radius: 10px; background: #e7e5e4; }
+  .work span { display: block; margin-top: 10px; font-size: 16px; font-weight: 600; color: #1c1917; }
+  /* 底行：造物数 */
+  .bottom { margin-top: 14px; font-size: 18px; color: #9a3412; font-weight: 600; letter-spacing: .02em; }
+</style>
+<script defer src="https://onemac.fun/hose/button.js"></script>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <span class="brand">One Mac · 造物间</span>
+    <span class="domain">onemac.fun</span>
+  </div>
+  <div class="main">
+    <div>
+      <h1>一台 Mac，能<em>造</em>出什么？</h1>
+      <p class="tagline">游戏 · 3D 世界 · 交互实验 · 实用小工具——每件都有独立档案页</p>
+    </div>
+    <figure class="jelly"><hose-button id="og-jelly"></hose-button></figure>
+  </div>
+  <div class="works">
+    <div class="work"><img src="https://onemac.fun/covers/word-beat-2.jpg" alt="" width="240" height="150" /><span>单词节拍</span></div>
+    <div class="work"><img src="https://onemac.fun/covers/bead-string.jpg" alt="" width="240" height="150" /><span>穿珠手链</span></div>
+    <div class="work"><img src="https://onemac.fun/covers/otherworld-ride.jpg" alt="" width="240" height="150" /><span>异界骑行</span></div>
+    <div class="work"><img src="https://onemac.fun/covers/die-daily.jpg" alt="" width="240" height="150" /><span>Die Daily</span></div>
+  </div>
+  <p class="bottom">9 件造物 · 全部一台 Mac 造 · 持续上新</p>
+</div>
+</body>
+</html>
