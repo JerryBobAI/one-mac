@@ -93,35 +93,6 @@ const jsonld = [
     });
   </script>
 
-  <script is:inline>
-    // 留言墙只读渲染（留活儿入口在首页）：GET 渲染走 textContent——防注入的最后一道闸。
-    // is:inline 原样输出 + ES2017 语法，不依赖 Astro 打包转译
-    document.addEventListener('DOMContentLoaded', function () {
-      var wall = document.getElementById('note-wall');
-      var fmt = function (at) {
-        var d = new Date(at);
-        var p = function (x) { return String(x).padStart(2, '0'); };
-        return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-      };
-      fetch('/api/notes')
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          (d.notes || []).forEach(function (n) {
-            var li = document.createElement('li');
-            var txt = document.createElement('span');
-            txt.className = 'note-txt';
-            txt.textContent = n.t; // 唯一渲染路径：textContent 不解析任何标签
-            var meta = document.createElement('time');
-            meta.className = 'note-meta';
-            meta.textContent = fmt(n.at);
-            li.append(txt, meta);
-            wall.append(li);
-          });
-        })
-        .catch(function () {});
-    });
-  </script>
-
   <div class="qa">
     <h2>前世今生</h2>
     <h3>为什么造它</h3>
@@ -141,14 +112,6 @@ const jsonld = [
       <hose-rating value="5" label="工友验收"></hose-rating>
       <figcaption>工友验收：五颗星，拉满。</figcaption>
     </figure>
-  </div>
-
-  {/* 给工友留活儿：入口在首页（留活儿 + Turnstile 都在那一处），详情页只展示
-      工友记着的活儿。留言墙 textContent 渲染——存纯文本、吐 JSON、渲染不过
-      innerHTML，恶意脚本无路径 */}
-  <div class="notes-sec">
-    <h2>给工友留活儿</h2>
-    <ul id="note-wall" class="note-wall" aria-live="polite"></ul>
   </div>
 
   <div class="related">
@@ -183,15 +146,6 @@ const jsonld = [
   .showcase { margin: 16px 0 18px; }
   .showcase img { width: 100%; height: 382px; object-fit: cover; display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--line); }
   .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
-  /* 给工友留活儿：只读留言墙（留活儿入口在首页） */
-  .notes-sec { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
-  .notes-sec h2 { font-size: 1.3rem; margin: 0 0 14px; }
-  /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
-  .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
-  .note-wall li { display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); }
-  .note-wall li:last-child { border-bottom: none; }
-  .note-wall .note-txt { overflow-wrap: anywhere; } /* 恶意超长无空格串不断行 */
-  .note-wall .note-meta { flex: none; font-size: 12px; color: var(--mute); font-family: ui-monospace, monospace; }
   .related { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
   .related-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
   .mini { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; background: var(--card-bg); transition: transform .18s ease, border-color .18s ease; }

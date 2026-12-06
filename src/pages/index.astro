@@ -48,7 +48,13 @@ const jsonld = {
       <h2>给工友留活儿</h2>
       <div class="workshop-row">
         <div class="req-pad">
-          <hose-input id="request-input" placeholder="想看什么造物？写下来" maxlength="30" label="留活儿"></hose-input>
+          <input
+            id="request-input"
+            class="req-input"
+            placeholder="想看什么造物？写下来（140 字）"
+            maxlength="140"
+            aria-label="留言内容"
+          />
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAGiwCiFSXMd0-f-6" data-appearance="interaction-only"></div>
         </div>
         <figure class="hose-open">
@@ -56,6 +62,7 @@ const jsonld = {
           <figcaption id="send-caption">递给工友，他记性很好</figcaption>
         </figure>
       </div>
+      <ul id="note-wall" class="note-wall" aria-live="polite"></ul>
     </div>
   </div>
 </Base>
@@ -70,7 +77,29 @@ const jsonld = {
     var req = document.getElementById('request-input');
     var btn = document.getElementById('submit-request');
     var caption = document.getElementById('send-caption');
+    var wall = document.getElementById('note-wall');
     var CAPTION = '递给工友，他记性很好';
+    // 留言墙渲染（textContent 是防注入的最后一道闸）
+    var fmt = function (at) {
+      var d = new Date(at);
+      var p = function (x) { return String(x).padStart(2, '0'); };
+      return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    };
+    var addNote = function (t, at) {
+      var li = document.createElement('li');
+      var txt = document.createElement('span');
+      txt.className = 'note-txt';
+      txt.textContent = t;
+      var meta = document.createElement('time');
+      meta.className = 'note-meta';
+      meta.textContent = fmt(at);
+      li.append(txt, meta);
+      wall.prepend(li);
+    };
+    fetch('/api/notes')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { (d.notes || []).forEach(function (n) { addNote(n.t, n.at); }); })
+      .catch(function () {});
     var busy = false;
     // 果冻退场（缩放+下沉 420ms）→ 完全隐藏后 caption 换成反馈文案 → revertMs 后复原。
     // revertMs 传 0 表示不自动恢复（等下一次 jellySay 带结果文案接管）
@@ -105,6 +134,7 @@ const jsonld = {
         if (r.status === 201) {
           if (req) req.value = '';
           if (window.turnstile && window.turnstile.reset) window.turnstile.reset();
+          addNote(text, Date.now()); // 墙顶即时插入，不用等下次刷新
           busy = false;
           jellySay('活儿留好了，工友收到', 2800);
           return;
