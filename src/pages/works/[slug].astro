@@ -131,12 +131,15 @@ const jsonld = [
   /* 详情页 scoped：玩看分流——入口区首屏可见，反馈就近（toast 永远贴着复制按钮） */
   .hero-entry { display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap; padding: 2px 0 12px; }
   .hero-entry hose-button { width: 250px; }
-  .hero-entry .hose-open figcaption { font-size: 15px; padding-bottom: 26px; }
+  /* hose-button 的 slot 文字不渲染（组件画布只有小人）——figcaption 就是唯一的动作标签，按按钮标准排 */
+  .hero-entry .hose-open figcaption { font-size: 17px; font-weight: 700; color: var(--accent); padding-bottom: 24px; }
   .entry-note { font-size: 14px; letter-spacing: .04em; color: var(--mute); margin: 0; padding-bottom: 28px; }
   .copy-wrap { position: relative; }
   .copy-wrap .linklike { margin-top: 0; padding-bottom: 28px; }
-  /* toast 绝对定位挂按钮上方：不占布局（消灭 idle 空白），弹出永远就近 */
-  .copy-wrap hose-toast { position: absolute; left: 0; bottom: 72px; width: 170px; }
+  /* toast 绝对定位挂按钮上方：不占布局，弹出永远就近。
+     max-width:none 必须显式给——hose 组件 shadow 里 :host{max-width:100%}，absolute 后包含块是
+     81px 宽的 .copy-wrap，toast 会被压成 81×57 迷你尺寸（2026-12-06 线上实锤） */
+  .copy-wrap hose-toast { position: absolute; left: -44px; bottom: 40px; width: 170px; max-width: none; }
   .showcase { margin: 16px 0 18px; }
   .showcase img { width: 100%; height: 382px; object-fit: cover; display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--line); }
   .qa h2, .related h2 { font-size: 1.3rem; margin: 0 0 14px; }
