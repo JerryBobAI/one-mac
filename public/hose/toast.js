@@ -27,7 +27,7 @@ class HoseToast extends fx.Base {
       text = String(message); short = String(brief ?? message); face = -1; told = false;
       at = fx.now; up = true; msg.textContent = ''; btn.classList.add('up'); this.setAttribute('up',''); say('等等，他正在热身。');
     };
-    this.hide = () => { if (!up) return; up = false; downAt = fx.now; msg.textContent = ''; btn.classList.remove('up'); this.removeAttribute('up'); say('走了。你再喊他就回来。'); };
+    this.hide = () => { if (!up) return; up = false; downAt = fx.now; msg.textContent = ''; btn.classList.remove('up'); if (this.hasAttribute('stay')) this.removeAttribute('up'); say('走了。你再喊他就回来。'); };
     btn.addEventListener('click', () => this.hide());
     say('这儿的通告都归他管。');
 
@@ -42,7 +42,7 @@ class HoseToast extends fx.Base {
       let off = 0;
       if (!stay()) {
         if (up) off = calm ? 0 : 1 - ease.back(clamp((k + rise0) / rise0));
-        else { off = calm ? 1 : ease.inOut(clamp((d - 5) / 7)); if (off >= 1) return; }
+        else { off = calm ? 1 : ease.inOut(clamp((d - 5) / 7)); if (off >= 1) { this.removeAttribute('up'); return; } }   // 完全沉没才摘 up：下沉动画期间他还在台上
       }
       const kk = k - WIND, pop = calm ? 0 : ring(kk, 14, 0.9, 3.6), shake = wind ? (hash(f * 2.3) - 0.5) * 3 : 0;
       const sy = wind ? 0.9 - 0.04 * Math.sin(k * 2) : 1 + 0.16 * pop + 0.03 * bob, sx = wind ? 1.06 : 1 - 0.08 * pop;
