@@ -47,24 +47,96 @@ const jsonld = {
     <div class="workshop">
       <h2>给工友留活儿</h2>
       <div class="workshop-row">
-        <hose-input id="request-input" placeholder="想看什么造物？写下来" maxlength="30" label="留活儿"></hose-input>
+        <div class="req-pad">
+          <hose-input id="request-input" placeholder="想看什么造物？写下来" maxlength="30" label="留活儿"></hose-input>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGiwCiFSXMd0-f-6"></div>
+        </div>
         <figure class="hose-open">
           <hose-button id="submit-request">递活儿</hose-button>
-          <figcaption>递给工友，他记性很好</figcaption>
+          <figcaption id="send-caption">递给工友，他记性很好</figcaption>
         </figure>
-        <hose-toast id="request-toast"></hose-toast>
       </div>
     </div>
   </div>
 </Base>
-<script>
-  document.getElementById('enter-works')?.addEventListener('click', () =>
-    window.location.href = '/works/');
-  const req = document.getElementById('request-input');
-  const reqToast = document.getElementById('request-toast');
-  document.getElementById('submit-request')?.addEventListener('click', () => {
-    const v = req?.value?.trim();
-    reqToast?.show(v ? `记下了：「${v}」。他排进日程了。` : '空的。他假装没看见。', v ? '已记下' : '空活儿');
-    if (req) req.value = '';
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer crossorigin="anonymous"></script>
+<script is:inline>
+  // 首页工单：真 POST /api/notes（此前是纯前端假反馈——点果冻弹右下角 toast、不落库，
+  // 2026-12-06 用户实测「点了没反应/留言板不更新」）。回车/点击都提交；
+  // 反馈走果冻动效：果冻退场消失 → caption 位置显示结果 → 之后果冻和原文字回来
+  document.addEventListener('DOMContentLoaded', function () {
+    var enter = document.getElementById('enter-works');
+    if (enter) enter.addEventListener('click', function () { window.location.href = '/works/'; });
+    var req = document.getElementById('request-input');
+    var btn = document.getElementById('submit-request');
+    var caption = document.getElementById('send-caption');
+    var CAPTION = '递给工友，他记性很好';
+    var busy = false;
+    // 果冻退场（缩放+下沉 420ms）→ 完全隐藏后 caption 换成反馈文案 → revertMs 后复原。
+    // revertMs 传 0 表示不自动恢复（等下一次 jellySay 带结果文案接管）
+    var jellySay = function (msg, revertMs) {
+      btn.classList.add('jelly-out');
+      setTimeout(function () {
+        btn.classList.add('jelly-hide');
+        caption.textContent = msg;
+        caption.classList.add('jelly-say');
+        if (revertMs > 0) setTimeout(function () { jellyBack(); }, revertMs);
+      }, 430);
+    };
+    var jellyBack = function () {
+      caption.textContent = CAPTION;
+      caption.classList.remove('jelly-say');
+      btn.classList.remove('jelly-hide');
+      requestAnimationFrame(function () { btn.classList.remove('jelly-out'); });
+    };
+    var waitToken = function (text, n) {
+      if (n >= 8) { jellySay('人机确认没出来，刷新页面再试试', 3200); return; }
+      setTimeout(function () {
+        var t = window.turnstile && window.turnstile.getResponse ? window.turnstile.getResponse() : undefined;
+        if (t) post(text, t); else waitToken(text, n + 1);
+      }, 1500);
+    };
+    var post = function (text, token) {
+      fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: text, cfToken: token })
+      }).then(function (r) {
+        if (r.status === 201) {
+          if (req) req.value = '';
+          if (window.turnstile && window.turnstile.reset) window.turnstile.reset();
+          busy = false;
+          jellySay('活儿留好了，工友收到', 2800);
+          return;
+        }
+        r.json().catch(function () { return {}; }).then(function (d) {
+          var why =
+            d.error === 'rate-limited' ? '今天递太多了，明天再来' :
+            d.error === 'challenge-failed' ? '人机确认没过，再试一次' :
+            d.error === 'bad-text' ? '留言得有内容，最多 140 字' : '没递到，稍后再试';
+          busy = false;
+          jellySay(why, 3200);
+          if (window.turnstile && window.turnstile.reset) window.turnstile.reset();
+        });
+      }).catch(function () { busy = false; jellySay('网络打了个盹，再试一次', 3200); });
+    };
+    var submit = function () {
+      if (busy) return;
+      var v = req && req.value ? req.value.trim() : '';
+      if (!v) { jellySay('先写句话再递', 1800); return; }
+      var token = window.turnstile && window.turnstile.getResponse ? window.turnstile.getResponse() : undefined;
+      if (!token) {
+        jellySay('工友在确认你不是机器人…', 0);
+        waitToken(v, 0);
+        return;
+      }
+      busy = true;
+      jellySay('递过去了…', 0);
+      post(v, token);
+    };
+    if (btn) btn.addEventListener('click', submit);
+    if (req) req.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submit();
+    });
   });
 </script>

@@ -105,9 +105,29 @@ const jsonld = [
     var wall = document.getElementById('note-wall');
     var input = document.getElementById('note-input');
     var send = document.getElementById('note-send');
-    // 反馈就近原则：留言用自己的 toast 弹在果冻小人上方——复用首屏 copy-toast 会弹在
-    // 两屏之外（2026-12-06 用户实测「回车没反应」的真因：提示弹了但在视口外）
-    var noteToast = document.getElementById('note-toast');
+    // 反馈走果冻动效（2026-12-06 用户裁决的交互）：果冻退场消失 → figcaption 位置
+    // 显示反馈文字 → 之后果冻和「递给工友，他记性很好」回来。toast 弹窗退役。
+    var caption = send && send.parentElement ? send.parentElement.querySelector('figcaption') : null;
+    var CAPTION = '递给工友，他记性很好';
+    var jellySay = function (msg, revertMs) {
+      if (!send || !caption) return;
+      send.classList.add('jelly-out');
+      setTimeout(function () {
+        send.classList.add('jelly-hide');
+        caption.textContent = msg;
+        caption.classList.add('jelly-say');
+        if (revertMs > 0) setTimeout(jellyBack, revertMs);
+      }, 430);
+    };
+    var jellyBack = function () {
+      caption.textContent = CAPTION;
+      caption.classList.remove('jelly-say');
+      send.classList.remove('jelly-hide');
+      requestAnimationFrame(function () { send.classList.remove('jelly-out'); });
+    };
+    var say = function (msg, tag) {
+      jellySay(msg, 3000);
+    };
     var fmt = function (at) {
       var d = new Date(at);
       var p = function (x) { return String(x).padStart(2, '0'); };
@@ -123,18 +143,6 @@ const jsonld = [
       meta.textContent = fmt(at);
       li.append(txt, meta);
       wall.prepend(li);
-    };
-    // 反馈绝不静默：hose-toast 没就绪（脚本被扩展拦/缓存窗口）时退原生 placeholder+抖动
-    var say = function (msg, tag) {
-      if (noteToast && noteToast.show) {
-        noteToast.show(msg, tag);
-        return;
-      }
-      if (input) {
-        input.placeholder = msg;
-        input.classList.add('note-shake');
-        setTimeout(function () { input.classList.remove('note-shake'); }, 1500);
-      }
     };
     var loadNotes = function () {
       fetch('/api/notes')
@@ -240,7 +248,6 @@ const jsonld = [
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAGiwCiFSXMd0-f-6"></div>
       </div>
       <figure class="note-send">
-        <hose-toast id="note-toast"></hose-toast>
         <hose-button id="note-send"></hose-button>
         <figcaption>递给工友，他记性很好</figcaption>
       </figure>
@@ -283,7 +290,7 @@ const jsonld = [
   /* 给工友留活儿：便签 + 果冻小人。便签纸底对齐站点纸感，果冻就是「递」的动作本体 */
   .notes-sec { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
   .notes-sec h2 { font-size: 1.3rem; margin: 0 0 14px; }
-  .notes-stage { display: flex; align-items: flex-start; gap: 30px; flex-wrap: wrap; }
+  .notes-stage { display: flex; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
   .note-pad { flex: 1 1 300px; }
   .note-pad input {
     width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 15px;
@@ -301,11 +308,20 @@ const jsonld = [
   }
   .note-pad .cf-turnstile { margin-top: 10px; }
   .note-send { margin: 0; display: flex; flex-direction: column; align-items: center; position: relative; }
-  .note-send hose-button { width: 180px; }
-  .note-send figcaption { font-size: 13px; font-weight: 600; color: var(--accent); padding-top: 10px; }
-  /* 回车/点击的反馈弹果冻上方：absolute 不占布局；max-width:none 必须显式给
-     （hose shadow :host{max-width:100%}，包含块是 figure 时窄容器会压成迷你尺寸，坑册同款） */
-  .note-send hose-toast { position: absolute; bottom: 110px; left: 50%; transform: translateX(-50%); width: 190px; max-width: none; }
+  .note-send hose-button {
+    width: 180px; transform-origin: 50% 88%;
+    transition: transform .42s cubic-bezier(.5,-0.3,.7,1), opacity .42s ease;
+  }
+  /* figcaption 绝对定位悬到果冻下方：不占 flex 高度，flex-end 才能底对齐；
+     反馈文字也显示在这个位置（用户裁决：果冻完全消失后原位出文字） */
+  .note-send figcaption {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; padding-top: 10px;
+    font-size: 13px; font-weight: 600; color: var(--accent);
+  }
+  .note-send figcaption.jelly-say { color: #b45309; }
+  .note-send hose-button.jelly-out { transform: scale(.1) translateY(26px); opacity: 0; }
+  .note-send hose-button.jelly-hide { visibility: hidden; }
   /* 留言墙：textContent 渲染，一条一行——正文深色，时间灰等宽 */
   .note-wall { list-style: none; margin: 18px 0 0; padding: 0; }
   .note-wall li { display: flex; align-items: baseline; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); }

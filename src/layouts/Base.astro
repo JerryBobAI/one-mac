@@ -102,6 +102,23 @@ const ogImage = image ? new URL(image, site).href : null;
       .workshop { margin-top: 32px; padding-top: 20px; border-top: 1px dashed var(--line); }
       .workshop h2 { font-size: 1.2rem; margin: 0 0 14px; }
       .workshop-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+      /* 果冻提交区：figcaption 绝对定位悬到果冻下方（不占 flex 高度），
+         flex-end 才能真正把果冻底和输入框底对齐（2026-12-06 用户反馈「这一排要底对齐」）；
+         反馈也显示在 caption 位置——果冻先退场消失，再在原地出文字（用户裁决的交互） */
+      .workshop-row figure.hose-open { position: relative; margin: 0; }
+      .workshop-row figure.hose-open figcaption {
+        position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+        white-space: nowrap; padding-top: 10px;
+        font-size: 13px; font-weight: 600; color: var(--accent);
+      }
+      .workshop-row figure.hose-open figcaption.jelly-say { color: #b45309; }
+      .workshop-row figure.hose-open hose-button {
+        display: block; transform-origin: 50% 88%;
+        transition: transform .42s cubic-bezier(.5,-0.3,.7,1), opacity .42s ease;
+      }
+      .workshop-row figure.hose-open hose-button.jelly-out { transform: scale(.1) translateY(26px); opacity: 0; }
+      .workshop-row figure.hose-open hose-button.jelly-hide { visibility: hidden; }
+      .workshop-row .cf-turnstile { margin-top: 10px; }
     </style>
   </head>
   <body>
