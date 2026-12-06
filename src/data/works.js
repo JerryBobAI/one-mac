@@ -122,7 +122,7 @@ export const works = [
   {
     slug: 'courses',
     sortKey: 'ke',
-    added: '2026-11-18', category: '工具',
+    added: '2026-11-18', category: '课程',
     name: 'Courses 学习中心',
     tagline: '自学课程的交互学习中心：蒸馏笔记 · seek 视频 · 间隔复习',
     description:
